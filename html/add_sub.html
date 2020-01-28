@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title<%=title %></meta></title>
+    <link rel="stylesheet" href="../lib/layui/css/layui.css">
+</head>
+<body>
+    <form class="layui-form" action="" style="margin-top: 15px; margin-right: 25px;">
+        <div class="layui-form-item">
+            <label class="layui-form-label">Note</label>
+            <div class="layui-input-block">
+                <input type="text" name="note" id="note" required  lay-verify="required" placeholder="备注" autocomplete="off" class="layui-input">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">Ip</label>
+            <div class="layui-input-block">
+                <input type="text" name="ip" id="ip" required  lay-verify="required" placeholder="broker ip" autocomplete="off" class="layui-input">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">Port</label>
+            <div class="layui-input-block">
+                <input type="text" name="port" id="port" required  lay-verify="required" placeholder="port" autocomplete="off" class="layui-input">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">Tpoic</label>
+            <div class="layui-input-block">
+                <input type="text" name="topic" id="topic" required  lay-verify="required" placeholder="topic" autocomplete="off" class="layui-input">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">QOS</label>
+            <div class="layui-input-block">
+                <input type="radio" name="qos" value="0" title="0">
+                <input type="radio" name="qos" value="1" title="1" checked="">
+                <input type="radio" name="qos" value="2" title="2">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">打开方式</label>
+            <div class="layui-input-block">
+                <input type="checkbox" name="new_win" id="new_win" lay-skin="switch" lay-text="新窗口打开|此窗口打开">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">Encryption</label>
+            <div class="layui-input-block">
+                <select name="encryption" lay-filter="encryption">
+                    <option value="normal">普通字符串</option>
+                    <option value="json" selected="">JSON</option>
+                    <option value="gpb">GPB(Google Protocol Buffers)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="layui-form-item" hidden="true" id="chose_proto">     
+            <div class="layui-row">
+                <label class="layui-form-label">proto文件</label>
+                <div class="layui-col-xs3 layui-col-sm3 layui-col-md3">
+                    <div class="layui-upload">
+                        <button type="button" class="layui-btn layui-btn-normal"
+                            id="upload_proto" lay-submit lay-filter="upload_proto">选择proto文件</button>
+                    </div>
+                </div>
+                <label class="layui-form-label">映射文件</label>
+                <div class="layui-col-xs3 layui-col-sm3 layui-col-md3">
+                    <div class="layui-upload">
+                        <button type="button" class="layui-btn layui-btn-normal"
+                            id="upload_proto_topic" lay-submit lay-filter="upload_proto_topic">选择proto_topic映射文件</button>
+                    </div>
+                </div>
+                <br><br>
+                <!-- <div class="layui-col-xs3 layui-col-sm3 layui-col-md3"><div id="file_name" style="margin-top: 10px; color: grey;"></div>
+                </div> -->
+            </div>
+            
+            <div class="layui-form-mid layui-word-aux" id="file_name" style="margin-left: 110px;">未选择proto文件</div><br>
+            <div class="layui-form-mid layui-word-aux" id="json_file_name" style="margin-left: -112px;">未选择proto_topic映射文件</div><br>
+        </div>
+        <div style="text-align: center; margin-top: 10px;">
+            <button class="layui-btn" lay-submit lay-filter="submit">确定</button>
+            <!-- <button class="layui-btn" lay-cancel lay-filter="cancel">取消</button> -->
+        </div>
+    </form>
+</body>
+</html>
+
+<script src="../lib/layui/layui.all.js"></script>
+<script src="../js/add_sub.js"></script>

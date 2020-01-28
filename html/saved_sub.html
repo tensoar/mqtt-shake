@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>MQTT_SUB</title>
+    <link rel="stylesheet" href="../lib/layui/css/layui.css">
+</head>
+
+<body>
+    <table id="saved_sub_table" lay-filter="sst_filter"></table>
+</body>
+<script src="../lib/layui/layui.all.js"></script>
+<script type="text/html" id="toolbar">
+    <div class="layui-btn-container">
+      <button class="layui-btn layui-btn-sm" lay-event="deleteSub"><i class="layui-icon">&#xe640;</i>删除</button>
+      <button class="layui-btn layui-btn-sm" lay-event="openSub"><i class="layui-icon">&#xe609;</i>打开</button>
+    </div>
+</script>
+<script src="../js/saved_sub.js"></script>
+</html>

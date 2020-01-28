@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>sub</title>
+    <link rel="stylesheet" href="../lib/layui/css/layui.css">
+</head>
+
+<body>
+    <div class="layui-form layui-form-pane" style="margin-top: 10px;"> 
+        <div style="margin-left: 40px;">
+            <div class="layui-form-item">
+                <label class="layui-form-label">Note</label>
+                <div class="layui-input-inline">
+                    <input type="text" name="note" id="note" required  lay-verify="required" placeholder="备注"
+                        autocomplete="off" class="layui-input" readonly="readonly">
+                </div>
+
+                <label class="layui-form-label">Broker</label>
+                <div class="layui-input-inline">
+                    <input type="text" name="broker" id="broker" required  lay-verify="required" placeholder="broker ip"
+                        autocomplete="off" class="layui-input" readonly="readonly">
+                </div>
+            </div>
+
+            <div class="layui-form-item" style="width: 610px;">
+                <label class="layui-form-label">Tpoic</label>
+                <div class="layui-input-block">
+                    <input type="text" name="topic" id="topic" required  lay-verify="required" placeholder="topic"
+                        autocomplete="off" class="layui-input"  readonly="readonly">
+                </div>
+            </div>
+        </div>
+        <div style="margin-left: 20px; margin-right: 20px;">
+            <fieldset class="layui-elem-field layui-field-title">
+                <legend>消息</legend>
+            </fieldset>
+        </div>
+        
+        <div style="margin-left: 20px; margin-right: 20px;">
+            <textarea id="message" class="layui-textarea" rows="25" readonly="readonly"
+                style="font-family:consolas, 'Courier New', Courier, monospace; background-color: #F2F2F2;"></textarea>
+        </div>
+    </div>
+</body>
+
+<script src="../lib/layui/layui.all.js"></script>
+<script src="../js/sub_tab.js"></script>
+</html>
