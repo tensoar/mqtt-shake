@@ -1,0 +1,8 @@
+version: 1.0.0
+files:
+  - url: mqtt-sub-1.0.0.exe
+    sha512: H+Fcy1x2yv7yoI8vBrpnS3ERCYcTA3my+dAWkjxqbATs3TGoICxQSeqprpKRykbKeXR35zKnKgrJvGM6C9QzfA==
+    size: 46021760
+path: mqtt-sub-1.0.0.exe
+sha512: H+Fcy1x2yv7yoI8vBrpnS3ERCYcTA3my+dAWkjxqbATs3TGoICxQSeqprpKRykbKeXR35zKnKgrJvGM6C9QzfA==
+releaseDate: '2020-04-12T11:09:13.642Z'

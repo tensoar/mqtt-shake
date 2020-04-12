@@ -75,7 +75,6 @@ form.on('submit(upload_proto_topic)', (data) => {
         properties: ['openFile']
     }
     remote.dialog.showOpenDialog(dialogOptions, fullFilePath => {
-        alert(fullFilePath)
         protoTopicFilePath = fullFilePath
         $('#json_file_name').text(`${protoTopicFilePath}`)
     })

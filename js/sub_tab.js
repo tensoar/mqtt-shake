@@ -3,25 +3,33 @@ const fs = require("fs")
 const mqtt = require('mqtt')
 const gpb = require('protobufjs')
 const moment = require('moment')
-const {remote, ipcRenderer} = require('electron')
+const _ = require('lodash')
+const { remote, ipcRenderer } = require('electron')
 
 const storage = require('../js/storage')
 
 const $ = layui.$
 const layer = layui.layer
 const messageArea = $("#message")
-const connectedMqtt = false
+
+async function getMsgRoot(path) {
+    return new Promise((resolve, reject) => {
+        gpb.load(path, (err, mRoot) => {
+            if (err) {
+                resolve(null)
+            }
+            resolve(mRoot)
+        })
+    })
+}
 
 async function init(msg) {
-    // const subOption = await storage.getTemp()
     const subOption = msg
-    // alert(JSON.stringify(subOption))
     await storage.cleanTemp()
     $("#note").attr('value' , subOption.note)
     $("#broker").attr('value' , `${subOption.ip}:${subOption.port}`)
     $("#topic").attr('value', subOption.topic)
     $("title").html(subOption.topic)
-
     let pt = {}
     if (fs.existsSync(subOption.proto_topic_file_path)) {
         try {
@@ -32,7 +40,10 @@ async function init(msg) {
             pt = {}
         }
     }
-
+    let msgRoot;
+    if (subOption.encryption === 'gpb') {
+        msgRoot = await getMsgRoot(subOption.protocol_file_path, pt, subOption.topic)
+    }
     mqttBrokerUrl = `mqtt://${subOption.ip}`
     mqttOPtions = {
         clientId: `mqtt_sub_${new Date().getTime()}_${Math.floor(Math.random() * 1000)}`,
@@ -57,35 +68,27 @@ async function init(msg) {
         switch (subOption.encryption) {
             case 'gpb':
                 if (!fs.existsSync(subOption.protocol_file_path)) {
-                    alert(`文件不存在: ${subOption.protocol_file_path}`)
+                    layer.msg(`文件不存在: ${subOption.protocol_file_path}`, {icon: 5})
+                    break
                 }
                 if (!fs.existsSync(subOption.proto_topic_file_path) || !pt) {
-                    alert(`文件不存在: ${subOption.protocol_topic_file_path}`)
+                    layer.msg(`文件不存在: ${subOption.protocol_topic_file_path}`, {icon: 5})
+                    break
+                }
+                if (!msgRoot) {
+                    layer.msg(`gpb未初始化`)
+                    break
                 }
                 try {
-                    // loadMsg(msgRoot, 'meas', decodeGpb(message))
-                    gpb.load(subOption.protocol_file_path, (err, msgRoot) => {
-                        ptKey = ""
-                        for (let key of Object.keys(pt)) {
-                            try {
-                                let reg = new RegExp(key)
-                                if (reg.test(topic)) {
-                                    ptKey = key
-                                    break
-                                }
-                            } catch (e) {
-                                alert(JSON.stringify(e))
-                            }
-                        }
-                        if (ptKey === "") {
-                            layer.msg('没有匹配到与主题一致的消息体，请检查映射文件', {icon: 5})
-                        } else {
-                            typeRoot = msgRoot.lookupType(pt[ptKey])
-                            loadMsg(JSON.stringify(typeRoot.toObject(typeRoot.decode(message)), null, 4))
-                        }
-                    })
+                    const ptKey = _.find(Object.keys(pt), it => new RegExp(it).test(topic));
+                    if (!ptKey) {
+                        layer.msg('没有匹配到与主题一致的消息体，请检查映射文件', {icon: 5})
+                    } else {
+                        typeRoot = msgRoot.lookupType(pt[ptKey])
+                        loadMsg(JSON.stringify(typeRoot.toObject(typeRoot.decode(message)), null, 4))
+                    }
                 } catch(e) {
-                    layer.msg('解析GPB失败...', {icon: 5})
+                    layer.msg('解析GPB失败,显示初始消息...', {icon: 5})
                     alert(e)
                     loadMsg(message.toString())
                 }
@@ -104,11 +107,6 @@ async function init(msg) {
                 loadMsg(message.toString())
         }
     })
-}
-
-function decodeGpb(msgRoot, typeName, msg) {
-    typeRoot = msgRoot.lookupType(typeName)
-    return typeRoot.toObject(typeRoot.decode(msg))
 }
 
 function loadMsg(msg) {

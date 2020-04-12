@@ -1,7 +1,6 @@
 const {app, BrowserWindow, Menu, ipcMain} = require('electron')
 const path = require('path')
-
-const storage = require('./js/storage')
+// const storage = require('./js/storage')
 // const server = require('./server/server')
 
 let mainWin = null
@@ -28,18 +27,18 @@ function createMenu () {
         label: "文件",
         submenu: [{
             label: "新建 (New)",
-            accelerator: "CmdOrCtr+N",
+            accelerator: "Alt+N",
             click: (menuItem, focusedWin) => openAddSubWin(menuItem, focusedWin)
         }, {
             label: "打开 (Open)",
-            accelerator: "CmdOrCtr+O",
+            accelerator: "Alt+O",
             click: (menuItem, focusedWin) => openSavedSubWin(menuItem, focusedWin)
         }]
     }, {
         label: "功能",
         submenu: [{
             label: "发布",
-            accelerator: "CmdOrCtr+P",
+            accelerator: "Alt+P",
             click: (menuItem, focusedWin) => openPublishWin(menuItem, focusedWin)
         }]
     } ,{
@@ -47,7 +46,7 @@ function createMenu () {
         role: "help",
         submenu: [{
             label: "关于",
-            accelerator: "CmdOrCtr+a",
+            accelerator: "Alt+A",
             click: (menuItem, focusedWin) => about(focusedWin)
         }]
 
@@ -102,6 +101,7 @@ function openAddSubWin(menuItem, focusedWin) {
 
 async function openSubWin(options, inNewWin) {
     for (let option of options) {
+        console.log('oprn sub, option = ', options)
         // await storage.addToTemp(option)
         // await createOneSubWin(option, inNewWin)
         // console.log(option)

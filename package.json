@@ -5,7 +5,8 @@
   "main": "app.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "electron ."
+    "start": "electron .",
+    "package": "electron-builder"
   },
   "repository": {
     "type": "git",
@@ -24,18 +25,62 @@
   "homepage": "https://github.com/tensoar/MqttSub#readme",
   "dependencies": {
     "ejs": "^2.7.1",
-    "electron": "^6.0.12",
-    "electron-log": "^3.0.8",
-    "electron-tabs": "^0.11.0",
     "koa": "^2.10.0",
     "koa-body": "^4.1.1",
     "koa-router": "^7.4.0",
     "koa-static": "^5.0.0",
     "koa-views": "^6.2.1",
+    "lodash": "^4.17.15",
     "log4js": "^5.2.2",
     "moment": "^2.24.0",
     "mqtt": "^3.0.0",
     "nedb": "^1.8.0",
     "protobufjs": "^6.8.8"
+  },
+  "build": {
+    "productName": "mqtt-sub",
+    "appId": "mqttsub.wteng.top",
+    "copyright": "Copyright © 2020 ${author}",
+    "directories": {
+      "output": "build"
+    },
+    "asar": true,
+    "artifactName": "${productName}-${version}.${ext}",
+    "compression": "maximum",
+    "dmg": {
+      "contents": [
+        {
+          "x": 410,
+          "y": 150,
+          "type": "link",
+          "path": "/Applications"
+        },
+        {
+          "x": 130,
+          "y": 150,
+          "type": "file"
+        }
+      ]
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "legalTrademarks": "Eyas Personal"
+    },
+    "nsis": {
+      "allowToChangeInstallationDirectory": true,
+      "oneClick": false,
+      "menuCategory": true,
+      "allowElevation": false
+    },
+    "electronDownload": {
+      "mirror": "http://npm.taobao.org/mirrors/electron/"
+    }
   }
 }

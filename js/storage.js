@@ -1,8 +1,19 @@
-const Nedb = require("nedb")
 const path = require("path")
+const fs = require("fs")
 
-const mainDb = new Nedb({filename:  path.join(__dirname, '../storage/sub.sto'), autoload: true})
-const tempDb = new Nedb({filename: path.join(__dirname, '../storage/temp.sto'), autoload: true})
+const Nedb = require("nedb")
+
+const storageFolder = path.join(process.env.HOME || process.env.USERPROFILE, '.mqtt_sub')
+if (!fs.existsSync(storageFolder)) {
+    try {
+        fs.mkdirSync(storageFolder);
+    } catch(e) {
+        alert(`创建缓存目录失败:${storageFolder}`)
+    }
+}
+
+const mainDb = new Nedb({filename:  path.join(storageFolder, 'sub.sto'), autoload: true})
+const tempDb = new Nedb({filename: path.join(storageFolder, 'temp.sto'), autoload: true})
 
 function getAllSub() {
     return new Promise((resolve, reject) => {
