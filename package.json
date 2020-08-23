@@ -1,86 +1,85 @@
 {
-  "name": "mqtt-sub",
-  "version": "1.0.0",
-  "description": "mqtt sub tool with gpb supported",
-  "main": "app.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "electron .",
-    "package": "electron-builder"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/tensoar/MqttSub.git"
-  },
-  "keywords": [
-    "mqtt",
-    "gpb",
-    "google protocol buffers"
-  ],
-  "author": "tensoar",
-  "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/tensoar/MqttSub/issues"
-  },
-  "homepage": "https://github.com/tensoar/MqttSub#readme",
-  "dependencies": {
-    "ejs": "^2.7.1",
-    "koa": "^2.10.0",
-    "koa-body": "^4.1.1",
-    "koa-router": "^7.4.0",
-    "koa-static": "^5.0.0",
-    "koa-views": "^6.2.1",
-    "lodash": "^4.17.15",
-    "log4js": "^5.2.2",
-    "moment": "^2.24.0",
-    "mqtt": "^3.0.0",
-    "nedb": "^1.8.0",
-    "protobufjs": "^6.8.8"
-  },
-  "build": {
-    "productName": "mqtt-sub",
-    "appId": "mqttsub.wteng.top",
-    "copyright": "Copyright © 2020 ${author}",
-    "directories": {
-      "output": "build"
+    "name": "mqttsuber",
+    "version": "1.0.0",
+    "description": "",
+    "main": "./build/index.js",
+    "scripts": {
+        "start": "gulp start",
+        "package": "electron-builder",
+        "test": "echo \"Error: no test specified\" && exit 1"
     },
-    "asar": true,
-    "artifactName": "${productName}-${version}.${ext}",
-    "compression": "maximum",
-    "dmg": {
-      "contents": [
-        {
-          "x": 410,
-          "y": 150,
-          "type": "link",
-          "path": "/Applications"
+    "author": "tensoar",
+    "license": "ISC",
+    "devDependencies": {
+        "@babel/core": "^7.11.1",
+        "@babel/preset-env": "^7.11.0",
+        "@babel/preset-react": "^7.10.4",
+        "@babel/register": "^7.10.5",
+        "babel-plugin-import": "^1.13.0",
+        "electron": "^9.2.0",
+        "electron-builder": "^22.8.0",
+        "gulp": "^4.0.2",
+        "gulp-babel": "^8.0.0",
+        "gulp-clean-css": "^4.3.0",
+        "gulp-concat": "^2.6.1"
+    },
+    "dependencies": {
+        "antd": "^4.5.2",
+        "lodash": "^4.17.19",
+        "mqtt": "^4.2.0",
+        "nedb": "^1.8.0",
+        "protobufjs": "^6.10.1",
+        "react": "^16.13.1",
+        "react-dom": "^16.13.1",
+        "react-json-view": "^1.19.1"
+    },
+    "build": {
+        "productName": "MqttSuber",
+        "appId": "mqttsuber.wteng.top",
+        "copyright": "Copyright © 2020 wt",
+        "directories": {
+            "output": "pack"
         },
-        {
-          "x": 130,
-          "y": 150,
-          "type": "file"
+        "files": [
+          "build/**/*"
+        ],
+        "asar": true,
+        "artifactName": "${productName}-${version}.${ext}",
+        "compression": "maximum",
+        "dmg": {
+            "contents": [
+                {
+                    "x": 410,
+                    "y": 150,
+                    "type": "link",
+                    "path": "/Applications"
+                },
+                {
+                    "x": 130,
+                    "y": 150,
+                    "type": "file"
+                }
+            ]
+        },
+        "win": {
+            "target": [
+                {
+                    "target": "nsis",
+                    "arch": [
+                        "x64"
+                    ]
+                }
+            ],
+            "legalTrademarks": "Eyas Personal"
+        },
+        "nsis": {
+            "allowToChangeInstallationDirectory": true,
+            "oneClick": false,
+            "menuCategory": true,
+            "allowElevation": false
+        },
+        "electronDownload": {
+            "mirror": "https://npm.taobao.org/mirrors/electron/"
         }
-      ]
-    },
-    "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "legalTrademarks": "Eyas Personal"
-    },
-    "nsis": {
-      "allowToChangeInstallationDirectory": true,
-      "oneClick": false,
-      "menuCategory": true,
-      "allowElevation": false
-    },
-    "electronDownload": {
-      "mirror": "http://npm.taobao.org/mirrors/electron/"
     }
-  }
 }
