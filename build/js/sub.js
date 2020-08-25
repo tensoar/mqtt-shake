@@ -304,7 +304,29 @@ var Sub = /*#__PURE__*/function (_React$Component) {
 
       if (content) {
         if (this.props.type === 'gpb' && this.state.protoType) {
-          payload = this.state.protoType.encode(content);
+          var contentObj = null;
+
+          try {
+            contentObj = JSON.parse(content);
+
+            try {
+              payload = this.state.protoType.encode(contentObj).finish();
+            } catch (e) {
+              _antd.notification.warn({
+                message: '未以GPB格式发布',
+                description: 'gpb加密序列化失败,转为普通字符串发布...'
+              });
+
+              payload = Buffer.from(content, 'utf-8');
+            }
+          } catch (e) {
+            _antd.notification.warn({
+              message: '未以GPB格式发布',
+              description: '转为JSON对象失败,转为普通字符串发布...'
+            });
+
+            payload = Buffer.from(content, 'utf-8');
+          }
         } else {
           payload = Buffer.from(content, 'utf-8');
         }

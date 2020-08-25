@@ -13,6 +13,7 @@ var _require = require('electron'),
     BrowserView = _require.BrowserView;
 
 var mainWin = null;
+var openDevTools = true;
 
 function createMainWin() {
   mainWin = new BrowserWindow({
@@ -68,7 +69,10 @@ function openAbout() {
 
 app.on('ready', function () {
   createMainWin(); // createBrowserView();
-  // mainWin.webContents.openDevTools();
+
+  if (openDevTools) {
+    mainWin.webContents.openDevTools();
+  }
 });
 app.on('window-all-closed', function () {
   if (process.platform !== 'darwin') {

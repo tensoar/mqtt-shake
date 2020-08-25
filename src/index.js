@@ -3,6 +3,7 @@ const _ = require('lodash');
 const { app, BrowserWindow, ipcMain, dialog, Menu, BrowserView } = require('electron');
 
 let mainWin = null;
+const openDevTools = true;
 
 function createMainWin() {
     mainWin = new BrowserWindow({
@@ -53,7 +54,9 @@ function openAbout() {
 app.on('ready', () => {
     createMainWin();
     // createBrowserView();
-    // mainWin.webContents.openDevTools();
+    if (openDevTools) {
+        mainWin.webContents.openDevTools();
+    }
 });
 
 app.on('window-all-closed', () => {
