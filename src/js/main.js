@@ -218,7 +218,7 @@ class MainComponent extends React.Component {
                 lastIndex = index - 1;
             }
         });
-        const willClosedPane = _.find(tabPanes, pane => pane.key === targetKey);
+        let willClosedPane = _.find(tabPanes, pane => pane.key === targetKey);
         const newPanes = _.filter(tabPanes, pane => pane.key !== targetKey);
         if (newPanes.length && newActiveKey === targetKey) {
             if (lastIndex >= 0) {

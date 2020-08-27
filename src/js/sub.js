@@ -182,7 +182,7 @@ export default class Sub extends React.Component {
 
     componentWillUnmount() {
         console.log('------unmount sub------')
-        window.removeEventListener('resize');
+        window.removeEventListener('resize', this.resize);
         if (this.state.client) {
             this.state.client.end({force: true});
         }

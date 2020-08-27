@@ -338,7 +338,7 @@ var Sub = /*#__PURE__*/function (_React$Component) {
     key: "componentWillUnmount",
     value: function componentWillUnmount() {
       console.log('------unmount sub------');
-      window.removeEventListener('resize');
+      window.removeEventListener('resize', this.resize);
 
       if (this.state.client) {
         this.state.client.end({

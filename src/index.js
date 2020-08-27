@@ -3,7 +3,7 @@ const _ = require('lodash');
 const { app, BrowserWindow, ipcMain, dialog, Menu, BrowserView } = require('electron');
 
 let mainWin = null;
-const openDevTools = true;
+const openDevTools = false;
 
 function createMainWin() {
     mainWin = new BrowserWindow({
