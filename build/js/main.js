@@ -286,9 +286,15 @@ var MainComponent = /*#__PURE__*/function (_React$Component) {
                   confirmLoading: false,
                   modalVisible: false
                 });
+                this.setState({
+                  gpbField: /*#__PURE__*/_react["default"].createElement("div", null)
+                });
+
+                _electron.ipcRenderer.send('reload_saved_sub');
+
                 this.addSubFormRef.current.resetFields();
 
-              case 13:
+              case 15:
               case "end":
                 return _context4.stop();
             }
@@ -316,6 +322,9 @@ var MainComponent = /*#__PURE__*/function (_React$Component) {
         duration: 2
       });
 
+      this.setState({
+        gpbField: /*#__PURE__*/_react["default"].createElement("div", null)
+      });
       this.addSubFormRef.current.resetFields();
     }
   }, {
@@ -435,7 +444,10 @@ var MainComponent = /*#__PURE__*/function (_React$Component) {
 
       this.setState({
         tabPanes: newPanes,
-        curPaneKey: newActiveKey
+        curPaneKey: newActiveKey,
+        openedPnes: _.filter(this.state.openedPnes, function (it) {
+          return it.key !== targetKey;
+        })
       });
 
       if (willClosedPane) {

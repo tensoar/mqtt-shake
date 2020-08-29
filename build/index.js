@@ -13,7 +13,7 @@ var _require = require('electron'),
     BrowserView = _require.BrowserView;
 
 var mainWin = null;
-var openDevTools = true;
+var openDevTools = false;
 
 function createMainWin() {
   mainWin = new BrowserWindow({
@@ -97,4 +97,7 @@ ipcMain.on('collapsed', function (event, collapsed) {
 });
 ipcMain.on('open_sub', function (event, note) {
   mainWin.webContents.send('open_sub', note);
+});
+ipcMain.on('reload_saved_sub', function (event, note) {
+  mainWin.webContents.send('reload_saved_sub');
 });

@@ -72,7 +72,11 @@ export default class SavedSub extends React.Component {
     async componentDidMount() {
         const subRecords = await subDb.findAllSync();
         this.setState({savedSubs: _.map(subRecords, it => _.assignIn(it, {key: it._id}))});
-        this.setState({tableLoading: false})
+        this.setState({tableLoading: false});
+        ipcRenderer.on('reload_saved_sub', async event => {
+            const subRecords = await subDb.findAllSync();
+            this.setState({savedSubs: _.map(subRecords, it => _.assignIn(it, {key: it._id}))});
+        })
     }
 
     render() {

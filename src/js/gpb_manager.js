@@ -5,6 +5,7 @@ import Modal from 'antd/lib/modal/Modal';
 import * as _ from 'lodash';
 
 import { gpbDb } from '../lib/storage';
+import { ipcRenderer } from 'electron';
 
 export default class GpbManager extends React.Component {
     constructor(props) {

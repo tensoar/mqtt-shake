@@ -85,3 +85,7 @@ ipcMain.on('collapsed', (event, collapsed) => {
 ipcMain.on('open_sub', (event, note) => {
     mainWin.webContents.send('open_sub', note);
 })
+
+ipcMain.on('reload_saved_sub', (event, note) => {
+    mainWin.webContents.send('reload_saved_sub');
+})

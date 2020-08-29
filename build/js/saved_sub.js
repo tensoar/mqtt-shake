@@ -160,17 +160,19 @@ var SavedSub = /*#__PURE__*/function (_React$Component) {
   }, {
     key: "componentDidMount",
     value: function () {
-      var _componentDidMount = _asyncToGenerator( /*#__PURE__*/regeneratorRuntime.mark(function _callee2() {
+      var _componentDidMount = _asyncToGenerator( /*#__PURE__*/regeneratorRuntime.mark(function _callee3() {
+        var _this2 = this;
+
         var subRecords;
-        return regeneratorRuntime.wrap(function _callee2$(_context2) {
+        return regeneratorRuntime.wrap(function _callee3$(_context3) {
           while (1) {
-            switch (_context2.prev = _context2.next) {
+            switch (_context3.prev = _context3.next) {
               case 0:
-                _context2.next = 2;
+                _context3.next = 2;
                 return _storage.subDb.findAllSync();
 
               case 2:
-                subRecords = _context2.sent;
+                subRecords = _context3.sent;
                 this.setState({
                   savedSubs: _.map(subRecords, function (it) {
                     return _.assignIn(it, {
@@ -182,12 +184,46 @@ var SavedSub = /*#__PURE__*/function (_React$Component) {
                   tableLoading: false
                 });
 
-              case 5:
+                _electron.ipcRenderer.on('reload_saved_sub', /*#__PURE__*/function () {
+                  var _ref = _asyncToGenerator( /*#__PURE__*/regeneratorRuntime.mark(function _callee2(event) {
+                    var subRecords;
+                    return regeneratorRuntime.wrap(function _callee2$(_context2) {
+                      while (1) {
+                        switch (_context2.prev = _context2.next) {
+                          case 0:
+                            _context2.next = 2;
+                            return _storage.subDb.findAllSync();
+
+                          case 2:
+                            subRecords = _context2.sent;
+
+                            _this2.setState({
+                              savedSubs: _.map(subRecords, function (it) {
+                                return _.assignIn(it, {
+                                  key: it._id
+                                });
+                              })
+                            });
+
+                          case 4:
+                          case "end":
+                            return _context2.stop();
+                        }
+                      }
+                    }, _callee2);
+                  }));
+
+                  return function (_x2) {
+                    return _ref.apply(this, arguments);
+                  };
+                }());
+
+              case 6:
               case "end":
-                return _context2.stop();
+                return _context3.stop();
             }
           }
-        }, _callee2, this);
+        }, _callee3, this);
       }));
 
       function componentDidMount() {

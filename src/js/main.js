@@ -126,6 +126,8 @@ class MainComponent extends React.Component {
             confirmLoading: false,
             modalVisible: false
         });
+        this.setState({gpbField: <div></div>});
+        ipcRenderer.send('reload_saved_sub');
         this.addSubFormRef.current.resetFields();
     }
 
@@ -139,6 +141,7 @@ class MainComponent extends React.Component {
             description: '已取消添加订阅',
             duration: 2
         });
+        this.setState({gpbField: <div></div>});
         this.addSubFormRef.current.resetFields();
     }
 
@@ -229,7 +232,8 @@ class MainComponent extends React.Component {
         }
         this.setState({
             tabPanes: newPanes,
-            curPaneKey: newActiveKey
+            curPaneKey: newActiveKey,
+            openedPnes: _.filter(this.state.openedPnes, it => it.key !== targetKey)
         });
         if (willClosedPane) {
             // delete willClosedPane;

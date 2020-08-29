@@ -241,7 +241,7 @@ export default class Sub extends React.Component {
                             visible={this.state.drawerVisible}
                             getContainer={false}
                             onClose={() => this.setState({drawerVisible: false})}
-                            style={{ position: 'relative', marginBottom: '20px' }}
+                            style={{position: 'relative', marginBottom: '20px'}}
                             height={320}
                         >
                             <Form
