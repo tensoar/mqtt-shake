@@ -27,7 +27,7 @@ function createMainWin() {
   mainWin.loadFile(path.join(__dirname, 'html', 'main.html'));
   mainWin.on('closed', function () {
     return mainWin = null;
-  });
+  }); // mainWin.webContents.openDevTools();
 }
 
 function createBrowserView() {

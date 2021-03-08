@@ -31,6 +31,7 @@ export default class Sub extends React.Component {
         this.publish = this.publish.bind(this);
         this.timeLineClicked = this.timeLineClicked.bind(this);
         this.resize = this.resize.bind(this);
+        this.transTs2String = this.transTs2String.bind(this);
         console.log('height = ', this.state.contentMaxHeigth)
     }
 
@@ -40,17 +41,21 @@ export default class Sub extends React.Component {
     }
 
     transTs2String(content) {
+        // console.log(content);
         // if (content.ts && typeof content.ts === 'object' && typeof content.ts.toInt === 'function') {
         //     content.ts = new Date(content.ts.toInt()).toLocaleTimeString();
         // } else {
-        for (let key of content) {
-            const value = content[key];
-            if (key === 'ts' && typeof value === 'object' && value.ts && typeof value.ts === 'object' && typeof value.ts.toInt === 'function') {
-                content[key] = new Date(value.ts.toInt()).toLocaleTimeString();
-            }
-            if (value instanceof Array) {
-                for (let item of value) {
-                    this.transTs2String(item);
+        if (typeof content === 'object') {
+            for (let key of Object.keys(content)) {
+                // console.log(key, content)
+                const value = content[key];
+                if (key === 'ts' && typeof value === 'object' && typeof value.toInt === 'function') {
+                    content[key] = new Date(value.toInt()).toLocaleString();
+                }
+                if (value instanceof Array) {
+                    for (let item of value) {
+                        this.transTs2String(item);
+                    }
                 }
             }
         }
@@ -142,7 +147,9 @@ export default class Sub extends React.Component {
             } else {
                 message = msg.toLocaleString();
             }
-            console.log('message = ', message);
+            // console.log('message = ', message);
+            
+            this.transTs2String(message);
             const time = new Date().toLocaleTimeString();
             let content = null;
             if (typeof message === 'object') {
@@ -157,7 +164,7 @@ export default class Sub extends React.Component {
             } else {
                 content = message
             }
-            if (typeof content === 'object') {
+            // if (typeof content === 'object') {
                 // if (content.ts && typeof content.ts === 'object' && typeof content.ts.toInt === 'function') {
                 //     content.ts = new Date(content.ts.toInt()).toLocaleTimeString();
                 // }
@@ -167,8 +174,7 @@ export default class Sub extends React.Component {
                 //         content[key] = new Date(value.ts.toInt()).toLocaleTimeString();
                 //     }
                 // }
-                transTs2String(content);
-            }
+            // }
             this.setState({
                 timeLines: [{
                     topic,
