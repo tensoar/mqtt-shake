@@ -39,6 +39,25 @@ export default class Sub extends React.Component {
         // console.log('height = ', Math.max(window.innerHeight - 280, 670))
     }
 
+    transTs2String(content) {
+        // if (content.ts && typeof content.ts === 'object' && typeof content.ts.toInt === 'function') {
+        //     content.ts = new Date(content.ts.toInt()).toLocaleTimeString();
+        // } else {
+        for (let key of content) {
+            const value = content[key];
+            if (key === 'ts' && typeof value === 'object' && value.ts && typeof value.ts === 'object' && typeof value.ts.toInt === 'function') {
+                content[key] = new Date(value.ts.toInt()).toLocaleTimeString();
+            }
+            if (value instanceof Array) {
+                for (let item of value) {
+                    this.transTs2String(item);
+                }
+            }
+        }
+
+        // }
+    }
+
     async componentDidMount() {
         window.addEventListener('resize', this.resize)
         if (this.props.type === 'gpb') {
@@ -137,6 +156,18 @@ export default class Sub extends React.Component {
                 }
             } else {
                 content = message
+            }
+            if (typeof content === 'object') {
+                // if (content.ts && typeof content.ts === 'object' && typeof content.ts.toInt === 'function') {
+                //     content.ts = new Date(content.ts.toInt()).toLocaleTimeString();
+                // }
+                // for (let key of content) {
+                //     const value = content[key];
+                //     if (key === 'ts' && typeof value === 'object' && value.ts && typeof value.ts === 'object' && typeof value.ts.toInt === 'function') {
+                //         content[key] = new Date(value.ts.toInt()).toLocaleTimeString();
+                //     }
+                // }
+                transTs2String(content);
             }
             this.setState({
                 timeLines: [{
