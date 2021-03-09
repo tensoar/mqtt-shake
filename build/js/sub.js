@@ -129,11 +129,9 @@ var Sub = /*#__PURE__*/function (_React$Component) {
           var value = content[key];
 
           if (key === 'ts' && _typeof(value) === 'object' && typeof value.toNumber === 'function') {
-            console.log('ts = ', value.toNumber(), new Date(value.toNumber()));
+            // console.log('ts = ', value.toNumber(), new Date(value.toNumber()))
             content[key] = new Date(value.toNumber()).toLocaleString();
-          }
-
-          if (value instanceof Array) {
+          } else if (value instanceof Array) {
             var _iterator = _createForOfIteratorHelper(value),
                 _step;
 
