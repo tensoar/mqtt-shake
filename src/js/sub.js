@@ -49,10 +49,10 @@ export default class Sub extends React.Component {
             for (let key of Object.keys(content)) {
                 // console.log(key, content)
                 const value = content[key];
-                if (key === 'ts' && typeof value === 'object' && typeof value.toInt === 'function') {
-                    content[key] = new Date(value.toInt()).toLocaleString();
-                }
-                if (value instanceof Array) {
+                if (key === 'ts' && typeof value === 'object' && typeof value.toNumber === 'function') {
+                    console.log('ts = ', value.toNumber(), new Date(value.toNumber()))
+                    content[key] = new Date(value.toNumber()).toLocaleString();
+                }else if (value instanceof Array) {
                     for (let item of value) {
                         this.transTs2String(item);
                     }
