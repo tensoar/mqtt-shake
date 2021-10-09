@@ -1,0 +1,103 @@
+<html>
+    <head>
+        <style>
+            /** 启动动画 */
+            .ani {
+                margin-top: 15px;
+            }
+
+            .line-1 {
+                display:inline-block;
+                width:15px;
+                height:15px;
+                border-radius:15px;
+                background-color: #1faa8d;
+                animation:loading-ani 1.5s .1s infinite;
+            }
+
+            .line-2 {
+                display:inline-block;
+                width:15px;
+                height:15px;
+                border-radius:15px;
+                background-color: #1faa8d;
+                animation:loading-ani 1.5s .2s infinite;
+            }
+            .line-3 {
+                display:inline-block;
+                width:15px;
+                height:15px;
+                border-radius:15px;
+                background-color: #1faa8d;
+                animation:loading-ani 1.5s .4s infinite;
+            }
+            .line-4 {
+                display:inline-block;
+                width:15px;
+                height:15px;
+                border-radius:15px;
+                background-color: #1faa8d;
+                animation:loading-ani 1.5s .8s infinite;
+            }
+            .line-5 {
+                display:inline-block;
+                width:15px;
+                height:15px;
+                border-radius:15px;
+                background-color: #1faa8d;
+                animation:loading-ani 1.5s 1.2s infinite;
+            }
+
+            @keyframes loading-ani {
+                0% {
+                    width:15px
+                }
+                50% {
+                    width:35px
+                }
+                100% {
+                    width:15px
+                }
+            }
+
+            .logo {
+                height: 50px;
+                width: 50px;
+                background: url(./logo512.png);
+                background-size: 100% 100%;
+                margin: 0 auto;
+            }
+
+            .loading {
+                margin: "0 auto";
+                text-align: center;
+            }
+
+            body {
+                margin: 0 auto;
+                padding: 20px;
+                font-family: 'Open Sans',sans-serif;
+                font-weight: 400;
+                color: #777;
+                background-color: #f7f7f7;
+                -webkit-font-smoothing: antialiased;
+                -webkit-text-size-adjust: 100%;
+                -ms-text-size-adjust: 100%;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="loading">
+            <div class="logo"></div>
+            <div class="ani">
+                <div class="line-1"></div>
+                <div class="line-2"></div>
+                <div class="line-3"></div>
+                <div class="line-4"></div>
+                <div class="line-5"></div>
+            </div>
+            <div style="text-align: center;">
+            </div>
+        </div>
+    </body>
+</html>
