@@ -1,11 +1,8 @@
-import { AppBar, AppBarProps as MuiAppBarProps , Button, CssBaseline, Divider, Drawer, IconButton, styled, Toolbar, Typography } from '@material-ui/core';
-import { Add, ChevronLeft, ChevronRight, DehazeOutlined } from '@material-ui/icons';
+import { Accordion, AccordionActions, AccordionDetails, AccordionSummary, AppBar, AppBarProps as MuiAppBarProps , Button, CssBaseline, Divider, Drawer, IconButton, List, ListItem, ListItemIcon, ListItemSecondaryAction, ListItemText, ListSubheader, styled, Toolbar, Typography } from '@material-ui/core';
+import { Add, ChevronLeft, ChevronRight, DehazeOutlined, DeleteOutlined, EditOutlined, ExpandMoreOutlined, FingerprintOutlined, FlipCameraAndroidOutlined } from '@material-ui/icons';
 import { Box } from '@material-ui/system';
 import React, { useEffect, useState } from 'react';
-import logo from '../assets/logo.svg';
-// import AppBar from '../components/AppBar';
-import DrawerHeader from '../components/DrawerHeader';
-import Main from '../components/Main';
+import wireLessSvg from "../assets/wireless.svg"
 import '../styles/App.scss';
 
 // interface AppBarProps extends MuiAppBarProps {
@@ -15,7 +12,7 @@ import '../styles/App.scss';
 function App() {
     const [siderBarOpen, setSiderBarOpen] = useState(true);
     const [titleText, setTitleText] = useState('MqttSuber');
-    const [siderBarWidth, setSiderBarWidth] = useState(260);
+    const [siderBarWidth, setSiderBarWidth] = useState(360);
 
     return (
         <div style={{display: 'flex', height: '100%'}}>
@@ -26,7 +23,8 @@ function App() {
                 sx={{zIndex: (theme) => theme.zIndex.drawer + 1, border: 0, boxShadow: 0}}
             >
                 <Toolbar>
-                    <Typography variant="h6" noWrap component="div">
+                    <img src={wireLessSvg} className="App-wireless" alt="MqttSuber" />
+                    <Typography variant="h6" noWrap component="div" style={{marginLeft: 6}}>
                         MqttSuber
                     </Typography>
                 </Toolbar>
@@ -50,6 +48,68 @@ function App() {
                         </Button>
                     </Box>
                 </Box>
+                <Box sx={{overflow: 'auto', paddingLeft: '2px', paddingRight: '2px'}}>
+                    <List subheader={<ListSubheader>GPB</ListSubheader>}>
+                        <ListItem button>
+                            <ListItemIcon><FingerprintOutlined /></ListItemIcon>
+                            <ListItemText>GPB管理</ListItemText>
+                        </ListItem>
+                    </List>
+                    <List subheader={<ListSubheader>Connection</ListSubheader>}>
+                        <Accordion>
+                            <AccordionSummary
+                                expandIcon={<ExpandMoreOutlined />}   
+                            >
+                                {/* <Typography noWrap> */}
+                                    L3333333333333333333
+                                {/* </Typography> */}
+                                {/* <Box>
+                                    <IconButton edge="end" aria-label="add" size="small">
+                                        <Add />
+                                    </IconButton>
+                                    <IconButton edge="end" aria-label="edit" size="small">
+                                        <EditOutlined />
+                                    </IconButton>
+                                    <IconButton edge="end" aria-label="delete" size="small">
+                                        <DeleteOutlined />
+                                    </IconButton>
+                                </Box> */}
+                                <AccordionActions>
+                                    <IconButton edge="end" aria-label="add" size="small">
+                                        <Add />
+                                    </IconButton>
+                                    <IconButton edge="end" aria-label="edit" size="small">
+                                        <EditOutlined />
+                                    </IconButton>
+                                    <IconButton edge="end" aria-label="delete" size="small">
+                                        <DeleteOutlined />
+                                    </IconButton>
+                                </AccordionActions>
+                            </AccordionSummary>
+                            <AccordionDetails>
+                                <ListItem button>
+                                    <ListItemText>cmd/dfu/DCB1912101100/online_status</ListItemText>
+                                </ListItem>
+                            </AccordionDetails>
+                        </Accordion>
+                        {/* <ListItem button>
+                            <ListItemIcon><FlipCameraAndroidOutlined /></ListItemIcon>
+                            <ListItemText>本地Localhost的MQTT Broker Mosquitto</ListItemText>
+                            <ListItemSecondaryAction>
+                                <IconButton edge="end" aria-label="add">
+                                    <Add />
+                                </IconButton>
+                                <IconButton edge="end" aria-label="edit">
+                                    <EditOutlined />
+                                </IconButton>
+                                <IconButton edge="end" aria-label="delete">
+                                    <DeleteOutlined />
+                                </IconButton>
+                            </ListItemSecondaryAction>
+                        </ListItem> */}
+                    </List>
+                </Box>
+                
             </Drawer>
             <Box
                 component="main"
