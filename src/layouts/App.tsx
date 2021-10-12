@@ -1,5 +1,5 @@
-import { Accordion, AccordionActions, AccordionDetails, AccordionSummary, AppBar, AppBarProps as MuiAppBarProps , Button, CssBaseline, Divider, Drawer, IconButton, List, ListItem, ListItemIcon, ListItemSecondaryAction, ListItemText, ListSubheader, styled, Toolbar, Typography } from '@material-ui/core';
-import { Add, ChevronLeft, ChevronRight, DehazeOutlined, DeleteOutlined, EditOutlined, ExpandMoreOutlined, FingerprintOutlined, FlipCameraAndroidOutlined } from '@material-ui/icons';
+import { Accordion, AccordionActions, AccordionDetails, AccordionSummary, AppBar, AppBarProps as MuiAppBarProps , Button, CssBaseline, Divider, Drawer, Grid, IconButton, List, ListItem, ListItemIcon, ListItemSecondaryAction, ListItemText, ListSubheader, styled, Toolbar, Typography } from '@material-ui/core';
+import { Add, ChevronLeft, ChevronRight, CloudQueueOutlined, DehazeOutlined, DeleteOutlined, EditOutlined, ExpandMoreOutlined, FingerprintOutlined, FlipCameraAndroidOutlined } from '@material-ui/icons';
 import { Box } from '@material-ui/system';
 import React, { useEffect, useState } from 'react';
 import wireLessSvg from "../assets/wireless.svg"
@@ -12,7 +12,72 @@ import '../styles/App.scss';
 function App() {
     const [siderBarOpen, setSiderBarOpen] = useState(true);
     const [titleText, setTitleText] = useState('MqttSuber');
-    const [siderBarWidth, setSiderBarWidth] = useState(360);
+    const [siderBarWidth, setSiderBarWidth] = useState(380);
+
+    const creteConnectionItem = () => {
+        return (
+            <Accordion>
+                <AccordionSummary
+                    expandIcon={<ExpandMoreOutlined />}   
+                >
+                    <Grid container>
+                        <Grid item xs={12}>
+                            <Typography noWrap>L3333333333333333333</Typography>
+                        </Grid>
+                        <Grid item>
+                            <AccordionActions>
+                                <IconButton edge="end" aria-label="add" size="small" onClick={(e) => {
+                                    e.stopPropagation();
+                                    alert('delete');
+                                }}>
+                                    <CloudQueueOutlined />
+                                </IconButton>
+                                <IconButton edge="end" aria-label="add" size="small" onClick={() => alert('add')}>
+                                    <Add />
+                                </IconButton>
+                                <IconButton edge="end" aria-label="edit" size="small" onClick={() => alert('edit')}>
+                                    <EditOutlined />
+                                </IconButton>
+                                <IconButton edge="end" aria-label="delete" size="small" onClick={() => alert('delete')}>
+                                    <DeleteOutlined />
+                                </IconButton>
+                            </AccordionActions>
+                        </Grid>
+                    </Grid>
+                    {/* <Typography noWrap> */}
+                        
+                    {/* </Typography> */}
+                    {/* <Box>
+                        <IconButton edge="end" aria-label="add" size="small">
+                            <Add />
+                        </IconButton>
+                        <IconButton edge="end" aria-label="edit" size="small">
+                            <EditOutlined />
+                        </IconButton>
+                        <IconButton edge="end" aria-label="delete" size="small">
+                            <DeleteOutlined />
+                        </IconButton>
+                    </Box> */}
+                </AccordionSummary>
+                <AccordionDetails>
+                    <ListItem button>
+                        <Grid container>
+                            <Grid xs={10} container>
+                                <ListItemText>
+                                    <Typography noWrap>cmd/dfu/DCB1912101100/online_status!!!!!!!!!!!!</Typography>
+                                </ListItemText>
+                            </Grid>
+                            <Grid justifyContent="right">
+                                <IconButton edge="end" aria-label="delete" size="small">
+                                    <DeleteOutlined />
+                                </IconButton>
+                            </Grid>
+                        </Grid>
+                    </ListItem>
+                </AccordionDetails>
+            </Accordion>
+        )
+    }
 
     return (
         <div style={{display: 'flex', height: '100%'}}>
@@ -56,42 +121,7 @@ function App() {
                         </ListItem>
                     </List>
                     <List subheader={<ListSubheader>Connection</ListSubheader>}>
-                        <Accordion>
-                            <AccordionSummary
-                                expandIcon={<ExpandMoreOutlined />}   
-                            >
-                                {/* <Typography noWrap> */}
-                                    L3333333333333333333
-                                {/* </Typography> */}
-                                {/* <Box>
-                                    <IconButton edge="end" aria-label="add" size="small">
-                                        <Add />
-                                    </IconButton>
-                                    <IconButton edge="end" aria-label="edit" size="small">
-                                        <EditOutlined />
-                                    </IconButton>
-                                    <IconButton edge="end" aria-label="delete" size="small">
-                                        <DeleteOutlined />
-                                    </IconButton>
-                                </Box> */}
-                                <AccordionActions>
-                                    <IconButton edge="end" aria-label="add" size="small">
-                                        <Add />
-                                    </IconButton>
-                                    <IconButton edge="end" aria-label="edit" size="small">
-                                        <EditOutlined />
-                                    </IconButton>
-                                    <IconButton edge="end" aria-label="delete" size="small">
-                                        <DeleteOutlined />
-                                    </IconButton>
-                                </AccordionActions>
-                            </AccordionSummary>
-                            <AccordionDetails>
-                                <ListItem button>
-                                    <ListItemText>cmd/dfu/DCB1912101100/online_status</ListItemText>
-                                </ListItem>
-                            </AccordionDetails>
-                        </Accordion>
+                        {creteConnectionItem()}
                         {/* <ListItem button>
                             <ListItemIcon><FlipCameraAndroidOutlined /></ListItemIcon>
                             <ListItemText>本地Localhost的MQTT Broker Mosquitto</ListItemText>
