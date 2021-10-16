@@ -1,18 +1,56 @@
-import { Accordion, AccordionActions, AccordionDetails, AccordionSummary, AppBar, AppBarProps as MuiAppBarProps , Button, CssBaseline, Divider, Drawer, Grid, IconButton, List, ListItem, ListItemIcon, ListItemSecondaryAction, ListItemText, ListSubheader, styled, Toolbar, Typography } from '@material-ui/core';
+import { Accordion, AccordionActions, AccordionDetails, AccordionSummary, AppBar, AppBarProps as MuiAppBarProps , Button, CssBaseline, Divider, Drawer, Grid, IconButton, List, ListItem, ListItemIcon, ListItemSecondaryAction, ListItemText, ListSubheader, styled, Tab, Tabs, Toolbar, Typography } from '@material-ui/core';
 import { Add, ChevronLeft, ChevronRight, CloudQueueOutlined, DehazeOutlined, DeleteOutlined, EditOutlined, ExpandMoreOutlined, FingerprintOutlined, FlipCameraAndroidOutlined } from '@material-ui/icons';
 import { Box } from '@material-ui/system';
 import React, { useEffect, useState } from 'react';
 import wireLessSvg from "../assets/wireless.svg"
+import { TabPanel } from '../components/TablePanel';
+import Subscription from '../lib/entity/Subscription';
 import '../styles/App.scss';
 
 // interface AppBarProps extends MuiAppBarProps {
 //     open?: boolean;
 // }
 
+function tabProps(id: string) {
+    return {
+        id: `sub-tab-${id}`,
+        'aria-controls': `sub-tabpanel-${id}`,
+    };
+}
+let id = 0;
 function App() {
     const [siderBarOpen, setSiderBarOpen] = useState(true);
     const [titleText, setTitleText] = useState('MqttSuber');
     const [siderBarWidth, setSiderBarWidth] = useState(380);
+    const [subscriptionTabs, setSubScriptionTabs] = useState<{tab: (Element | JSX.Element), panel: (Element | JSX.Element)}[]>([]);
+    const [curTabValue, setCurTabValue] = useState('');
+
+    const handleTabChange = (event: React.SyntheticEvent, newValue: string) => {
+        setCurTabValue(newValue);
+        console.log('curTabValue111 = ', curTabValue)
+    }
+
+    const addOrOpenSubscription = (subscription: Subscription) => {
+        console.log('curTabValue = ', curTabValue)
+        setSubScriptionTabs(tabs => [...tabs, {
+            tab: <Tab value={subscription.id} label={subscription.alias || subscription.topic} {...tabProps(subscription.id)} />,
+            panel: <TabPanel value={curTabValue} index={subscription.id}>
+                <h3>{subscription.id}</h3>
+            </TabPanel>
+        }]);
+        setCurTabValue(__ => subscription.id);
+    }
+
+    useEffect(() => {
+        setInterval(() => {
+            const sub = new Subscription();
+            sub.id = `${++id}`;
+            sub.topic = sub.id;
+            setCurTabValue(__ => sub.id);
+            addOrOpenSubscription(sub);
+            console.log('curTabValue = ', curTabValue)
+        }, 5 * 1000);
+    }, [])
 
     const creteConnectionItem = () => {
         return (
@@ -44,20 +82,6 @@ function App() {
                             </AccordionActions>
                         </Grid>
                     </Grid>
-                    {/* <Typography noWrap> */}
-                        
-                    {/* </Typography> */}
-                    {/* <Box>
-                        <IconButton edge="end" aria-label="add" size="small">
-                            <Add />
-                        </IconButton>
-                        <IconButton edge="end" aria-label="edit" size="small">
-                            <EditOutlined />
-                        </IconButton>
-                        <IconButton edge="end" aria-label="delete" size="small">
-                            <DeleteOutlined />
-                        </IconButton>
-                    </Box> */}
                 </AccordionSummary>
                 <AccordionDetails>
                     <ListItem button>
@@ -122,21 +146,6 @@ function App() {
                     </List>
                     <List subheader={<ListSubheader>Connection</ListSubheader>}>
                         {creteConnectionItem()}
-                        {/* <ListItem button>
-                            <ListItemIcon><FlipCameraAndroidOutlined /></ListItemIcon>
-                            <ListItemText>本地Localhost的MQTT Broker Mosquitto</ListItemText>
-                            <ListItemSecondaryAction>
-                                <IconButton edge="end" aria-label="add">
-                                    <Add />
-                                </IconButton>
-                                <IconButton edge="end" aria-label="edit">
-                                    <EditOutlined />
-                                </IconButton>
-                                <IconButton edge="end" aria-label="delete">
-                                    <DeleteOutlined />
-                                </IconButton>
-                            </ListItemSecondaryAction>
-                        </ListItem> */}
                     </List>
                 </Box>
                 
@@ -154,78 +163,30 @@ function App() {
                 height='100vh'
             >
                 <Toolbar />
+                {
+                    subscriptionTabs && subscriptionTabs.length ?  (
+                        <Box sx={{width: '100%'}}>
+                            <Tabs
+                                value={curTabValue}
+                                onChange={handleTabChange}
+                                textColor="secondary"
+                                indicatorColor="secondary"
+                                aria-label="subscriptions"
+                                variant="scrollable"
+                                scrollButtons="auto"
+                            >
+                                {subscriptionTabs.map(sp => sp.tab)}
+                            </Tabs>
+                            {subscriptionTabs.map(sp => sp.panel)}
+                        </Box>
+                    ) : (
+                        <h3>无任何打开的订阅</h3>
+                    )
+                }
+                
             </Box>
         </div>
     );
-
-    // const AppBar = styled(MuiAppBar, {
-    //     shouldForwardProp: (prop) => prop !== 'open',
-    //   })<AppBarProps>(({ theme, open }) => ({
-    //     transition: theme.transitions.create(['margin', 'width'], {
-    //         easing: theme.transitions.easing.sharp,
-    //         duration: theme.transitions.duration.leavingScreen,
-    //     }),
-    //     ...(open && {
-    //         width: `calc(100% - ${siderBarWidth}px)`,
-    //         marginLeft: `${siderBarWidth}px`,
-    //         transition: theme.transitions.create(['margin', 'width'], {
-    //             easing: theme.transitions.easing.easeOut,
-    //             duration: theme.transitions.duration.enteringScreen,
-    //         }),
-    //     }),
-    // }));
-    
-
-    // return (
-    //     <div style={{display: 'flex'}}>
-    //         <AppBar
-    //             open={siderBarOpen}
-    //             siderBarWidth={siderBarWidth}
-    //         >
-    //             <Toolbar>
-    //                 <IconButton
-    //                     color="inherit"
-    //                     aria-label="open sider bar"
-    //                     onClick={() => setSiderBarOpen(true)}
-    //                     edge="start"
-    //                     sx={{mr: 2, ...(siderBarOpen && {display: 'none'})}}
-    //                 >
-    //                     <DehazeOutlined />
-    //                 </IconButton>
-    //                 <Typography variant="h6" noWrap component="div">
-    //                     {titleText}
-    //                 </Typography>
-    //             </Toolbar>
-    //         </AppBar>
-    //         <Drawer
-    //             sx={{
-    //                 width: siderBarWidth,
-    //                 flexShrink: 0,
-    //                 '& .MuiDrawer-paper': {
-    //                     width: siderBarWidth,
-    //                     boxSizing: 'border-box',
-    //                 },
-    //             }}
-    //             variant="persistent"
-    //             anchor="left"
-    //             open={siderBarOpen}
-    //         >
-    //             <DrawerHeader>
-    //                 <IconButton onClick={() => setSiderBarOpen(false)}>
-    //                     <ChevronLeft />
-    //                 </IconButton>
-    //             </DrawerHeader>
-    //             <Divider />
-    //         </Drawer>
-    //         <Main
-    //             open={siderBarOpen}
-    //             siderBarWidth={siderBarWidth}
-    //         >
-    //             <DrawerHeader />
-    //             <p>fopr32otr4o3t43t43ti430t5</p>
-    //         </Main>
-    //     </div>
-    // );
 }
 
 export default App;
