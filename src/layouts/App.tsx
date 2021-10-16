@@ -1,9 +1,10 @@
-import { Accordion, AccordionActions, AccordionDetails, AccordionSummary, AppBar, AppBarProps as MuiAppBarProps , Button, CssBaseline, Divider, Drawer, Grid, IconButton, List, ListItem, ListItemIcon, ListItemSecondaryAction, ListItemText, ListSubheader, styled, Tab, Tabs, Toolbar, Typography } from '@material-ui/core';
+import { Accordion, AccordionActions, AccordionDetails, AccordionSummary, AppBar, AppBarProps as MuiAppBarProps , Button, CssBaseline, Dialog, DialogContent, DialogTitle, Divider, Drawer, Grid, IconButton, List, ListItem, ListItemIcon, ListItemSecondaryAction, ListItemText, ListSubheader, styled, Tab, Tabs, Toolbar, Typography } from '@material-ui/core';
 import { Add, ChevronLeft, ChevronRight, CloudQueueOutlined, DehazeOutlined, DeleteOutlined, EditOutlined, ExpandMoreOutlined, FingerprintOutlined, FlipCameraAndroidOutlined } from '@material-ui/icons';
 import { Box } from '@material-ui/system';
 import React, { useEffect, useState } from 'react';
 import wireLessSvg from "../assets/wireless.svg"
 import { TabPanel } from '../components/TablePanel';
+import Connection from '../lib/entity/Connection';
 import Subscription from '../lib/entity/Subscription';
 import '../styles/App.scss';
 
@@ -17,40 +18,45 @@ function tabProps(id: string) {
         'aria-controls': `sub-tabpanel-${id}`,
     };
 }
-let id = 0;
+// let id = 0;
 function App() {
     const [siderBarOpen, setSiderBarOpen] = useState(true);
     const [titleText, setTitleText] = useState('MqttSuber');
     const [siderBarWidth, setSiderBarWidth] = useState(380);
-    const [subscriptionTabs, setSubScriptionTabs] = useState<{tab: (Element | JSX.Element), panel: (Element | JSX.Element)}[]>([]);
+    const [subscriptionTabs, setSubScriptionTabs] = useState<(Element | JSX.Element)[]>([]);
+    const [subscriptionPanels, setSubscriptionPanels] = useState<{content: (Element | JSX.Element), value: string}[]>([]);
+    const [curPanel, setCurPanel] = useState<{content: (Element | JSX.Element), value: string}>({content: <div>emmmmm</div>, value: ''});
     const [curTabValue, setCurTabValue] = useState('');
-
+    const [addSubDialogOpen, setAddSubDialogOpen] = useState(false);
+    const [curConnection, setCurConnection] = useState<Connection | null>(null);
+    const [curSubscription, setCurSubscription] = useState<Subscription | null>(null);
     const handleTabChange = (event: React.SyntheticEvent, newValue: string) => {
         setCurTabValue(newValue);
-        console.log('curTabValue111 = ', curTabValue)
     }
 
     const addOrOpenSubscription = (subscription: Subscription) => {
         console.log('curTabValue = ', curTabValue)
-        setSubScriptionTabs(tabs => [...tabs, {
-            tab: <Tab value={subscription.id} label={subscription.alias || subscription.topic} {...tabProps(subscription.id)} />,
-            panel: <TabPanel value={curTabValue} index={subscription.id}>
+        setSubScriptionTabs(tabs => [...tabs, <Tab value={subscription.id} label={subscription.alias || subscription.topic} {...tabProps(subscription.id)} />]);
+        setSubscriptionPanels(panels => [...panels, {
+            content: <TabPanel value={curTabValue} index={subscription.id}>
                 <h3>{subscription.id}</h3>
-            </TabPanel>
+            </TabPanel>,
+            value: subscription.id
         }]);
         setCurTabValue(__ => subscription.id);
     }
 
     useEffect(() => {
-        setInterval(() => {
-            const sub = new Subscription();
-            sub.id = `${++id}`;
-            sub.topic = sub.id;
-            setCurTabValue(__ => sub.id);
-            addOrOpenSubscription(sub);
-            console.log('curTabValue = ', curTabValue)
-        }, 5 * 1000);
+        const connection = new Connection();
+        connection.alias = ""
     }, [])
+
+    useEffect(() => {
+        const panel = subscriptionPanels.find(sp => sp.value === curTabValue);
+        if (panel) {
+            setCurPanel(panel);
+        }
+    }, [curTabValue, subscriptionPanels]);
 
     const creteConnectionItem = () => {
         return (
@@ -70,7 +76,12 @@ function App() {
                                 }}>
                                     <CloudQueueOutlined />
                                 </IconButton>
-                                <IconButton edge="end" aria-label="add" size="small" onClick={() => alert('add')}>
+                                <IconButton edge="end" aria-label="add" size="small"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        setAddSubDialogOpen(true);
+                                    }}
+                                >
                                     <Add />
                                 </IconButton>
                                 <IconButton edge="end" aria-label="edit" size="small" onClick={() => alert('edit')}>
@@ -175,16 +186,21 @@ function App() {
                                 variant="scrollable"
                                 scrollButtons="auto"
                             >
-                                {subscriptionTabs.map(sp => sp.tab)}
+                                {subscriptionTabs.map(st => st)}
                             </Tabs>
-                            {subscriptionTabs.map(sp => sp.panel)}
+                            {curPanel.content}
                         </Box>
                     ) : (
                         <h3>无任何打开的订阅</h3>
                     )
                 }
-                
             </Box>
+            <Dialog open={addSubDialogOpen} onClose={(() => setAddSubDialogOpen(false))}>
+                <DialogTitle>Add Subscription</DialogTitle>
+                <DialogContent>
+                    lllll
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }

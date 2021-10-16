@@ -13,14 +13,12 @@ export function TabPanel(props: TabPanelProps) {
     return (
       <div
         role="tabpanel"
-        hidden={value !== index}
+        // hidden={value !== index}
         id={`sub-tabpanel-${index}`}
         aria-labelledby={`sub-tab-${index}`}
         {...other}
       >
-        {value === index && (
-            {children}
-        )}
+          {children}
       </div>
     );
   }
