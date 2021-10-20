@@ -1,7 +1,14 @@
+const nodeExternals = require("webpack-node-externals");
+
 module.exports = {
     webpack: {
         configure: {
-            target: 'electron-renderer'
+            target: 'electron-renderer',
+            // externals: [
+            //     nodeExternals({
+            //         allowlist: [/webpack(\/.*)?/, "electron-devtools-installer", /@babel(\/.*)?/],
+            //     }),
+            // ],
         }
     }
 }
