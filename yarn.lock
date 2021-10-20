@@ -4096,6 +4096,11 @@ concat-stream@^2.0.0:
     readable-stream "^3.0.2"
     typedarray "^0.0.6"
 
+concent@^2.16.1:
+  version "2.16.1"
+  resolved "https://registry.yarnpkg.com/concent/-/concent-2.16.1.tgz#1fee0b8e8cc98090599788d666f08c781447a533"
+  integrity sha512-gJiFtK/ExYjS661BGY19rhBbMB1Gc91t1KUyCC4Y+mnSvMEKL/ep8AEnmFbn4+CpcmCl/aAQttyQ9geq13ASfQ==
+
 config-chain@^1.1.11:
   version "1.1.13"
   resolved "https://registry.yarnpkg.com/config-chain/-/config-chain-1.1.13.tgz#fad0795aa6a6cdaff9ed1b68e9dff94372c232f4"

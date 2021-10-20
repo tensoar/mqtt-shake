@@ -3,6 +3,7 @@ import { Add, ChevronLeft, ChevronRight, CloudQueueOutlined, DehazeOutlined, Del
 import { Box } from '@material-ui/system';
 import React, { useEffect, useState } from 'react';
 import wireLessSvg from "../assets/wireless.svg"
+import ConnectionItem from '../components/ConnectionItem';
 import { TabPanel } from '../components/TablePanel';
 import Connection from '../lib/entity/Connection';
 import Subscription from '../lib/entity/Subscription';
@@ -20,99 +21,27 @@ function tabProps(id: string) {
 }
 // let id = 0;
 function App() {
-    const [siderBarOpen, setSiderBarOpen] = useState(true);
     const [titleText, setTitleText] = useState('MqttSuber');
     const [siderBarWidth, setSiderBarWidth] = useState(380);
     const [subscriptionTabs, setSubScriptionTabs] = useState<(Element | JSX.Element)[]>([]);
-    const [subscriptionPanels, setSubscriptionPanels] = useState<{content: (Element | JSX.Element), value: string}[]>([]);
     const [curPanel, setCurPanel] = useState<{content: (Element | JSX.Element), value: string}>({content: <div>emmmmm</div>, value: ''});
     const [curTabValue, setCurTabValue] = useState('');
-    const [addSubDialogOpen, setAddSubDialogOpen] = useState(false);
-    const [curConnection, setCurConnection] = useState<Connection | null>(null);
-    const [curSubscription, setCurSubscription] = useState<Subscription | null>(null);
+    const [connectionItems, setConnectionItems] = useState<(Element | JSX.Element)[]>([]);
     const handleTabChange = (event: React.SyntheticEvent, newValue: string) => {
         setCurTabValue(newValue);
-    }
-
-    const addOrOpenSubscription = (subscription: Subscription) => {
-        console.log('curTabValue = ', curTabValue)
-        setSubScriptionTabs(tabs => [...tabs, <Tab value={subscription.id} label={subscription.alias || subscription.topic} {...tabProps(subscription.id)} />]);
-        setSubscriptionPanels(panels => [...panels, {
-            content: <TabPanel value={curTabValue} index={subscription.id}>
-                <h3>{subscription.id}</h3>
-            </TabPanel>,
-            value: subscription.id
-        }]);
-        setCurTabValue(__ => subscription.id);
     }
 
     useEffect(() => {
         const connection = new Connection();
         connection.alias = ""
+        setConnectionItems(items => [...items, <ConnectionItem connectionId="LLLLLLLLLLLLLLLLLLSSSSSSSSSSSS" />]);
+        setConnectionItems(items => [...items, <ConnectionItem connectionId="LLLLLLLLLLLLLLLLLLSSSSSSSSSSSS" />]);
+        setConnectionItems(items => [...items, <ConnectionItem connectionId="LLLLLLLLLLLLLLLLLLSSSSSSSSSSSS" />]);
+        setConnectionItems(items => [...items, <ConnectionItem connectionId="LLLLLLLLLLLLLLLLLLSSSSSSSSSSSS" />]);
+        setConnectionItems(items => [...items, <ConnectionItem connectionId="LLLLLLLLLLLLLLLLLLSSSSSSSSSSSS" />]);
+        setConnectionItems(items => [...items, <ConnectionItem connectionId="LLLLLLLLLLLLLLLLLLSSSSSSSSSSSS" />]);
     }, [])
 
-    useEffect(() => {
-        const panel = subscriptionPanels.find(sp => sp.value === curTabValue);
-        if (panel) {
-            setCurPanel(panel);
-        }
-    }, [curTabValue, subscriptionPanels]);
-
-    const creteConnectionItem = () => {
-        return (
-            <Accordion>
-                <AccordionSummary
-                    expandIcon={<ExpandMoreOutlined />}   
-                >
-                    <Grid container>
-                        <Grid item xs={12}>
-                            <Typography noWrap>L3333333333333333333</Typography>
-                        </Grid>
-                        <Grid item>
-                            <AccordionActions>
-                                <IconButton edge="end" aria-label="add" size="small" onClick={(e) => {
-                                    e.stopPropagation();
-                                    alert('delete');
-                                }}>
-                                    <CloudQueueOutlined />
-                                </IconButton>
-                                <IconButton edge="end" aria-label="add" size="small"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        setAddSubDialogOpen(true);
-                                    }}
-                                >
-                                    <Add />
-                                </IconButton>
-                                <IconButton edge="end" aria-label="edit" size="small" onClick={() => alert('edit')}>
-                                    <EditOutlined />
-                                </IconButton>
-                                <IconButton edge="end" aria-label="delete" size="small" onClick={() => alert('delete')}>
-                                    <DeleteOutlined />
-                                </IconButton>
-                            </AccordionActions>
-                        </Grid>
-                    </Grid>
-                </AccordionSummary>
-                <AccordionDetails>
-                    <ListItem button>
-                        <Grid container>
-                            <Grid xs={10} container>
-                                <ListItemText>
-                                    <Typography noWrap>cmd/dfu/DCB1912101100/online_status!!!!!!!!!!!!</Typography>
-                                </ListItemText>
-                            </Grid>
-                            <Grid justifyContent="right">
-                                <IconButton edge="end" aria-label="delete" size="small">
-                                    <DeleteOutlined />
-                                </IconButton>
-                            </Grid>
-                        </Grid>
-                    </ListItem>
-                </AccordionDetails>
-            </Accordion>
-        )
-    }
 
     return (
         <div style={{display: 'flex', height: '100%'}}>
@@ -156,7 +85,7 @@ function App() {
                         </ListItem>
                     </List>
                     <List subheader={<ListSubheader>Connection</ListSubheader>}>
-                        {creteConnectionItem()}
+                        {connectionItems.map(item => item)}
                     </List>
                 </Box>
                 
@@ -195,12 +124,6 @@ function App() {
                     )
                 }
             </Box>
-            <Dialog open={addSubDialogOpen} onClose={(() => setAddSubDialogOpen(false))}>
-                <DialogTitle>Add Subscription</DialogTitle>
-                <DialogContent>
-                    lllll
-                </DialogContent>
-            </Dialog>
         </div>
     );
 }
