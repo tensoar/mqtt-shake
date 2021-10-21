@@ -1,4 +1,6 @@
 import * as path from 'path';
+import * as os from 'os';
+// import * as Sqlite from 'better-sqlite3';
 
 import { app, BrowserWindow, ipcMain, Menu, Notification } from 'electron';
 
@@ -55,8 +57,13 @@ function createLoadingWin() {
     });
     loadingWin.once('ready-to-show', () => {
         loadingWin.show();
-        if (mainWin == null) {
-            createMainWin();
+        try {
+            // initDb();
+            if (mainWin == null) {
+                createMainWin();
+            }
+        } catch (e) {
+            loadingWin.close();
         }
     });
     loadingWin.on('close', () => loadingWin = null);

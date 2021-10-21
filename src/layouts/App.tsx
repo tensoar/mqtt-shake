@@ -7,6 +7,7 @@ import Connection from '../lib/entity/Connection';
 import Subscription from '../lib/entity/Subscription';
 import '../styles/App.scss';
 import ControllerEventEmitter from '../lib/event/ControllerEventEmitter';
+import ConnectionManager from '../components/ConnectionManager';
 
 // interface AppBarProps extends MuiAppBarProps {
 //     open?: boolean;
@@ -25,15 +26,17 @@ function App() {
     const [subscriptionPanes, setSubscriptionPanes] = useState<(Element | JSX.Element)[]>([]);
     const [connectionItems, setConnectionItems] = useState<(Element | JSX.Element)[]>([]);
 
+    alert('!!!')
+
     useEffect(() => {
         const connection = new Connection();
         connection.alias = ""
         setConnectionItems(items => [...items, <ConnectionItem connectionId="LLLLLLLLLLLLLLLLLLSSSSSSSSSSSS" />]);
-        setSubscriptionPanes(items => [...items, (
-            <Tabs.TabPane tab='Connections' key='1'>
-                Connections
-            </Tabs.TabPane>
-        )])
+        // setSubscriptionPanes(items => [...items, (
+        //     <Tabs.TabPane tab='Connections' key='1'>
+        //         Connections
+        //     </Tabs.TabPane>
+        // )])
     }, []);
 
     const openConnection = (connectionId: string) => {
@@ -78,6 +81,7 @@ function App() {
                 <Layout style={{marginLeft: siderWidth}}>
                     <Layout.Content style={{margin: '24px 16px 0', overflow: 'initial', height: 'calc(100vh - 120px)'}}>
                         <Tabs defaultActiveKey="1" tabPosition='top'>
+                            <Tabs.TabPane tab='Connections' key='1'><ConnectionManager /></Tabs.TabPane>
                             {subscriptionPanes.map(sp => sp)}
                         </Tabs>
                     </Layout.Content>
