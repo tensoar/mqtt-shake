@@ -1,28 +1,39 @@
 import React, { useEffect, useState } from "react";
 import { Button, Form, Input, Modal, Popconfirm, Table, Typography } from 'antd';
 import { v1 as uuidV1 } from 'uuid';
+import * as _ from 'lodash';
 
 import Db, { } from "../lib/db/db";
 import Connection from "../lib/entity/Connection";
+import { PlusOutlined } from "@ant-design/icons";
+import ControllerEventEmitter from "../lib/event/ControllerEventEmitter";
 
 export default function ConnectionManager() {
-    const [form] = Form.useForm();
     const [connectionItems, setConnectionItems] = useState<Connection[]>([]);
-    const [curConnectionItem, setCurConnectionItem] = useState<Connection | null | undefined>(null);
+    const [curConnectionId, setCurConnectionId] = useState('');
     const [addConnectionModalOpen, setAddConnectionModalOpen] = useState(false);
 
-    const editConnection = (key: React.Key) => {
+    const editConnection = (key: string) => {
         const conn = connectionItems.find(item => item.key === key);
         if (!conn) {
             alert('发生异常,emm...');
         };
-        setCurConnectionItem(conn);
+        setCurConnectionId(__ => key);
         setAddConnectionModalOpen(true);
     }
 
-    const saveConnection = (connectionItem: Connection) => {
-        if (connectionItem.id) {
-
+    const saveConnection = async (connectionItem: Connection) => {
+        console.log('connectionItem = ', connectionItem)
+        if (curConnectionId && curConnectionId.length) {
+            connectionItem.key = curConnectionId;
+            if (!connectionItem.id) {
+                connectionItem.id = connectionItem.key;
+            }
+            await Db.updateConnection(connectionItem);
+            setConnectionItems(items => {
+                _.remove(items, item => item.key === connectionItem.key);
+                return [{...connectionItem}, ...items];
+            })
         } else {
             const connection = new Connection();
             connection.host = connectionItem.host as string;
@@ -30,21 +41,30 @@ export default function ConnectionManager() {
             connection.port = parseInt(connectionItem.port as any);
             connection.id = uuidV1();
             connection.key = connection.id;
-            Db.insertConnection(connection);
-            setConnectionItems(items => [connection, ...items]);
+            const conn = await Db.insertConnection(connection);
+            setConnectionItems(items => [conn, ...items]);
         }
-        setAddConnectionModalOpen(false);
-        setCurConnectionItem(null);
+        setAddConnectionModalOpen(__ => false);
+        setCurConnectionId(__ => '');
     }
 
     const deleteConnection = (key: React.Key) => {
+        setConnectionItems(items => {
+            _.remove(items, item => item.key === key);
+            return items;
+        });
+        Db.deleteConnectionById(key as string);
+    }
 
+    const openConnection = (key: string) => {
+        ControllerEventEmitter.emitOpenConnectionListener(key);
     }
 
     useEffect(() => {
-        const connections = Db.getAllConnections();
-        connections.forEach(conn => conn.key = conn.id)
-        setConnectionItems(__ => connections);
+        Db.getAllConnections().then(connections => {
+            connections.forEach(conn => conn.key = conn.id)
+            setConnectionItems(__ => connections);
+        });
     }, []);
 
     const connectionColums = [
@@ -66,12 +86,15 @@ export default function ConnectionManager() {
             render: (_: any, item: Connection) => {
                 return (
                     <span>
-                      <Button type='link' onClick={() => editConnection(item.key || '')} style={{ marginRight: 8 }}>
-                        Edit
-                      </Button>
-                      <Popconfirm title="Sure to delete?" onConfirm={() => deleteConnection(item.key || '')}>
-                        <a>Delete</a>
-                      </Popconfirm>
+                        <Button type='link' onClick={() => openConnection(item.key || '')} style={{ marginRight: 8 }}>
+                            Connect
+                        </Button>
+                        <Button type='link' onClick={() => editConnection(item.key || '')} style={{ marginRight: 8 }}>
+                            Edit
+                        </Button>
+                        <Popconfirm title="Sure to delete?" onConfirm={() => deleteConnection(item.key || '')}>
+                            <a>Delete</a>
+                        </Popconfirm>
                     </span>
                   );
             }
@@ -80,52 +103,71 @@ export default function ConnectionManager() {
 
     return (
         <div>
+            <Button
+                icon = {<PlusOutlined />}
+                onClick={() => {
+                    setCurConnectionId(__ => '');
+                    setAddConnectionModalOpen(true)
+                }}
+            >
+                New Connection
+            </Button>
+            <br/><br/>
             <Table dataSource={connectionItems} columns={connectionColums} />;
             <Modal
                 title="Operate Connection"
                 visible={addConnectionModalOpen}
+                footer={null}
+                closable={false}
                 // onOk={(values) => }
                 // onCancel={() => setAddConnectionModalOpen(false)}
             >
                 <Form
-                    labelCol={{span: 8}}
-                    wrapperCol={{span: 16}}
+                    labelCol={{span: 4}}
+                    wrapperCol={{span: 18}}
                     onFinish={saveConnection}
                 >
                     <Form.Item
                         label="id"
                         name="id"
                         rules={[{required: false}]}
+                        // initialValue={curConnectionItem ? curConnectionItem.id : 'localhost'}
                         hidden={true}
                     >
-                        <Input defaultValue={curConnectionItem ? curConnectionItem.id : 'localhost'} />
+                        <Input />
                     </Form.Item>
                     <Form.Item
                         label="Alias"
                         name="alias"
+                        // initialValue={curConnectionItem ? curConnectionItem.alias : 'localhost'}
                         rules={[{required: false}]}
                     >
-                        <Input defaultValue={curConnectionItem ? curConnectionItem.alias : 'localhost'} />
+                        <Input />
                     </Form.Item>
                     <Form.Item
                         label="Host"
                         name="host"
+                        // initialValue={curConnectionItem ? curConnectionItem.host : 'localhost'}
                         rules={[{required: true, message: 'please input server host'}]}
                     >
-                        <Input defaultValue={curConnectionItem ? curConnectionItem.host : 'localhost'} />
+                        <Input />
                     </Form.Item>
                     <Form.Item
                         label="Port"
-                        name="hort"
-                        rules={[{required: false, message: 'please input server port', type: 'integer'}]}
+                        name="port"
+                        // initialValue={curConnectionItem ? curConnectionItem.port : 1883}
+                        rules={[{required: true, message: 'please input server port'}]}
                     >
-                        <Input defaultValue={curConnectionItem ? curConnectionItem.port : 1883} />
+                        <Input />
                     </Form.Item>
-                    <Form.Item>
+                    <Form.Item style={{paddingLeft: 30}}>
                         <Button type="primary" htmlType='submit'>
                             SAVE
-                        </Button>
-                        <Button type="primary">
+                        </Button>&nbsp;&nbsp;&nbsp;&nbsp;
+                        <Button type="primary" onClick={() => {
+                            setCurConnectionId(__ => '');
+                            setAddConnectionModalOpen(__ => false);
+                        }}>
                             CANCEL
                         </Button>
                     </Form.Item>
@@ -135,129 +177,3 @@ export default function ConnectionManager() {
     );
 
 }
-
-// export default function ConnectionManager() {
-//     const [form] = Form.useForm();
-//     const [connections, setConnections] = useState<ConnectionItem[]>([]);
-//     const [editingKey, setEditingKey] = useState<React.Key>('');
-
-//     const isEditing = (item: ConnectionItem) => item.key === editingKey;
-
-//     const edit = (item: ConnectionItem) => {
-//         form.setFieldsValue({...item});
-//         setEditingKey(item.key);
-//     }
-
-//     const cancelEdit = () => setEditingKey('');
-
-//     const saveConnectionChange = async (key: React.Key) => {
-//         try {
-//             const conn = (await form.validateFields()) as ConnectionItem;
-//             const newConns = [...connections];
-//             const index = newConns.findIndex(item => item.key === key);
-//             if (index > -1) {
-//                 const item = newConns[index];
-//                 newConns.splice(index, 1, {
-//                     ...item,
-//                     ...conn
-//                 });
-//             } else {
-//                 newConns.push(conn);
-//             }
-//             setConnections(newConns);
-//             setEditingKey('');
-//         } catch (e) {
-//             alert('保存失败');
-//         }
-//     }
-
-//     const connectionColums = [
-//         {
-//             title: 'Alias',
-//             dataIndex: 'alias',
-//             editable: true,
-//         },{
-//             title: 'Address',
-//             dataIndex: 'host',
-//             editable: true,
-//         },{
-//             title: 'Port',
-//             dataIndex: 'port',
-//             editable: true,
-//         },{
-//             title: 'Operation',
-//             dataIndex: 'operation',
-//             render: (_: any, item: ConnectionItem) => {
-//                 const editable = isEditing(item);
-//                 return editable ? (
-//                     <span>
-//                       <Button type='link' onClick={() => saveConnectionChange(item.key)} style={{ marginRight: 8 }}>
-//                         Save
-//                       </Button>
-//                       <Popconfirm title="Sure to cancel?" onConfirm={cancelEdit}>
-//                         <a>Cancel</a>
-//                       </Popconfirm>
-//                     </span>
-//                   ) : (
-//                       <span>
-//                         <Typography.Link disabled={editingKey !== ''} onClick={() => edit(item)}>
-//                             Edit
-//                         </Typography.Link>
-//                         <Typography.Link disabled={editingKey !== ''} onClick={() => edit(item)}>
-//                             Delete
-//                         </Typography.Link>
-//                       </span>
-//                   );
-//             }
-//         }
-//     ];
-
-//     const mergedColumns = connectionColums.map(col => {
-//         if (!col.editable) {
-//             return col;
-//         }
-//         return {
-//             ...col,
-//             onCell: (record: ConnectionItem) => ({
-//                 record,
-//                 inputType: col.dataIndex === 'age' ? 'number' : 'text',
-//                 dataIndex: col.dataIndex,
-//                 title: col.title,
-//                 editing: isEditing(record),
-//             }),
-//         };
-//       });
-
-//     useEffect(() => {
-//         const results = Db.realm.objects(SchemaName.Connection);
-//         const conns: ConnectionItem[] = [];
-//         for (let res of results) {
-//             const obj = res.toJSON();
-//             obj.key = obj.id;
-//             conns.push(obj);
-//         }
-//         setConnections(__ => conns);
-//     }, []);
-
-//     return (
-//         <div>
-//             <Form form={form} component={false}>
-//                 <Table
-//                     components={{
-//                     body: {
-//                         cell: EditableCell,
-//                     },
-//                     }}
-//                     bordered
-//                     dataSource={connections}
-//                     columns={mergedColumns}
-//                     rowClassName="editable-row"
-//                     pagination={{
-//                         onChange: cancelEdit,
-//                     }}
-//                 />
-//                 </Form>
-//         </div>
-//     );
-
-// }

@@ -3,17 +3,22 @@ import { Button, Col, Dropdown, Menu, Row, Typography } from "antd";
 
 import SubscriptionItem from "./SubscriptionItem";
 import { MoreOutlined } from "@ant-design/icons";
+import Connection from "../lib/entity/Connection";
 
 type ConnectionProps = {
+    connection: Connection;
     connectionId: string;
 }
 
 export default function ConnectionItem(props: ConnectionProps) {
+    const { connection, connectionId } = props;
     const [addSubDialogOpen, setAddSubDialogOpen] = useState(false);
     const [subscriptionItems, setSubscriptionItems] = useState<(Element | JSX.Element)[]>([]);
 
+    console.log('connection11 = ', connection);
+
     useEffect(() => {
-        setSubscriptionItems(items => [...items, <SubscriptionItem subscriptionId='sample_data/gpb/dcfhdfs12100/online_statusonline_statusonline_status' />]);
+        setSubscriptionItems(items => [...items, <SubscriptionItem subscriptionId={new Date().getTime().toString()} />]);
     }, []);
 
     const newSubscription = (e: React.MouseEvent<HTMLElement, MouseEvent>) => {
@@ -34,15 +39,15 @@ export default function ConnectionItem(props: ConnectionProps) {
 
     return (
         <Menu.SubMenu
-            key={props.connectionId}
-            style={{
-                height: '80px !important'
-            }}
+            key={connectionId || '00909'}
+            // style={{
+            //     height: '80px !important'
+            // }}
             title={
                 <Row>
                     <Col span={20} style={{paddingTop: 5}}>
                         <Typography.Title level={5} style={{paddingLeft: 15}} ellipsis>
-                            {props.connectionId}
+                            {connection.id}
                         </Typography.Title>
                     </Col>
                     <Col span={4} >
