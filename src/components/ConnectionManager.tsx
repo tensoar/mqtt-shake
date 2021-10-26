@@ -12,6 +12,21 @@ export default function ConnectionManager() {
     const [connectionItems, setConnectionItems] = useState<Connection[]>([]);
     const [curConnectionId, setCurConnectionId] = useState('');
     const [addConnectionModalOpen, setAddConnectionModalOpen] = useState(false);
+    const [topics, setTopics] = useState([])
+
+    useEffect(() => {
+        Db.getAllConnections().then(connections => {
+            connections.forEach(conn => conn.key = conn.id)
+            setConnectionItems(__ => [...connections]);
+        });
+        const addConnectionListener = () => {
+            setAddConnectionModalOpen(__ => true);
+        }
+        ControllerEventEmitter.addAddConnectionListener(addConnectionListener);
+        return () => {
+            ControllerEventEmitter.removeAddConnectionListener(addConnectionListener);
+        }
+    }, []);
 
     const editConnection = (key: string) => {
         const conn = connectionItems.find(item => item.key === key);
@@ -51,21 +66,14 @@ export default function ConnectionManager() {
     const deleteConnection = (key: React.Key) => {
         setConnectionItems(items => {
             _.remove(items, item => item.key === key);
-            return items;
+            return [...items];
         });
         Db.deleteConnectionById(key as string);
     }
 
     const openConnection = (key: string) => {
-        ControllerEventEmitter.emitOpenConnectionListener(key);
+        ControllerEventEmitter.emitOpenConnection(key);
     }
-
-    useEffect(() => {
-        Db.getAllConnections().then(connections => {
-            connections.forEach(conn => conn.key = conn.id)
-            setConnectionItems(__ => connections);
-        });
-    }, []);
 
     const connectionColums = [
         {

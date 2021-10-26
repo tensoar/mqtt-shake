@@ -5,6 +5,7 @@ import { v1 as uuidV1 } from "uuid";
 import NedbDataBase from '@seald-io/nedb';
 
 import Connection from "../entity/Connection";
+import GPBFile from "../entity/GPBFile";
 
 class Db {
     private static readonly localDb: {connection: NedbDataBase, gpbFile: NedbDataBase, subscription: NedbDataBase} = {
@@ -25,8 +26,8 @@ class Db {
                 } else {
                     resolve(newDoc);
                 }
-            })
-        })
+            });
+        });
     }
 
     static async updateConnection(connection: Connection): Promise<number> {
@@ -41,7 +42,7 @@ class Db {
         });
     }
 
-    static getAllConnections(): Promise<Connection[]> {
+    static async  getAllConnections(): Promise<Connection[]> {
         console.log('connection storage folder = ',  path.join(this.getStorageFolder(), 'connection.db'));
         return new Promise((resolve, reject) => {
             this.localDb.connection.find({}, (err: any, docs: Connection[]) => {
@@ -54,7 +55,7 @@ class Db {
         })
     }
 
-    static deleteConnectionById(id: string) {
+    static async  deleteConnectionById(id: string) {
         return new Promise((resolve, reject) => {
             this.localDb.connection.remove({id}, {}, (err, num) => {
                 if (err) {
@@ -66,7 +67,7 @@ class Db {
         });
     }
 
-    static findOneConnection(cond: Partial<Connection>): Promise<Connection> {
+    static async findOneConnection(cond: Partial<Connection>): Promise<Connection> {
         return new Promise((resolve, reject) => {
             this.localDb.connection.findOne(cond, (err, doc) => {
                 if (err) {
@@ -75,6 +76,54 @@ class Db {
                     resolve(doc);
                 }
             })
+        });
+    }
+
+    static async findManyGpbFiles(cond: Partial<GPBFile>): Promise<GPBFile[]> {
+        return new Promise((resolve, reject) => {
+            this.localDb.gpbFile.find(cond, (err: any, docs: GPBFile[]) => {
+                if (err) {
+                    reject(err);
+                } else {
+                    resolve(docs);
+                }
+            })
+        });
+    }
+
+    static async findOneGpbFiles(cond: Partial<GPBFile>): Promise<GPBFile[]> {
+        return new Promise((resolve, reject) => {
+            this.localDb.gpbFile.findOne(cond, (err: any, docs: GPBFile[]) => {
+                if (err) {
+                    reject(err);
+                } else {
+                    resolve(docs);
+                }
+            })
+        });
+    }
+
+    static async deleteGpbFiles(cond: Partial<GPBFile>): Promise<number> {
+        return new Promise((resolve, reject) => {
+            this.localDb.gpbFile.remove(cond, {multi: true},(err: any, n: number) => {
+                if (err) {
+                    reject(err);
+                } else {
+                    resolve(n);
+                }
+            })
+        });
+    }
+
+    static async addGpFile(gpbFile: GPBFile) {
+        return new Promise((resolve, reject) => {
+            this.localDb.gpbFile.insert(gpbFile, (err, newDoc) => {
+                if (err) {
+                    reject(err);
+                } else {
+                    resolve(newDoc);
+                }
+            });
         });
     }
 }

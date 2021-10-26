@@ -38,7 +38,7 @@ function createMainWin() {
         mainWin.show();
     });
     mainWin.loadFile(path.join(__dirname, 'index.html'));
-    mainWin.webContents.openDevTools();
+    // mainWin.webContents.openDevTools();
 }
 
 /**

@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Divider, Layout, Menu, Modal, Tabs } from 'antd';
+import { Divider, Layout, Menu, message, Modal, notification, Tabs } from 'antd';
 import { CloudSyncOutlined, ExclamationCircleOutlined, FolderOpenOutlined } from '@ant-design/icons';
-import ConnectionItem from '../components/ConnectionItem';
 import Connection from '../lib/entity/Connection';
 import Subscription from '../lib/entity/Subscription';
 import '../styles/App.scss';
@@ -10,21 +9,14 @@ import ConnectionManager from '../components/ConnectionManager';
 import GpbManager from '../components/GpbManager';
 import Db from '../lib/db/db';
 import _ from 'lodash';
-import MenuItem from 'antd/lib/menu/MenuItem';
 import ConnectionPane from '../components/ConnectionPane';
 import { sleep } from '../lib/util/ToolFuncUtil';
+import MqttClientManagerUtil from '../lib/util/MqttClientManagerUtil';
 
 // interface AppBarProps extends MuiAppBarProps {
 //     open?: boolean;
 // }
 
-function tabProps(id: string) {
-    return {
-        id: `sub-tab-${id}`,
-        'aria-controls': `sub-tabpanel-${id}`,
-    };
-}
-// let id = 0;
 function App() {
     const [titleText, setTitleText] = useState('MqttSuber');
     const [siderWidth, setSiderWidth] = useState(300);
@@ -32,26 +24,49 @@ function App() {
     const [subscriptionPanes, setSubscriptionPanes] = useState<(Element | JSX.Element)[]>([]);
     const [connections, setConnections] = useState<Connection[]>([]);
     // const [connectionItems, setConnectionItems] = useState<(Element | JSX.Element)[]>([]);
-    const [openedConnectionIds, setOpenedConnectionIds] = useState<string[]>([]);
+    // const [openedConnectionIds, setOpenedConnectionIds] = useState<string[]>([]);
 
     useEffect(() => {
+        const showMessageListener = (msg: string, type: string, duration: number) => {
+            switch (type) {
+                case 'error': message.error(msg, duration); break;
+                case 'warning': message.warning(msg, duration); break;
+                case 'success': message.success(msg, duration); break;
+            }
+        };
+        const showNotificationListener = (title: string, content: string, duration: number) => {
+            notification.open({
+                message: title,
+                description: content,
+                duration
+            });
+        };
         ControllerEventEmitter.addOpenConnectionListener(openConnection);
+        ControllerEventEmitter.addShowMessageLister(showMessageListener);
+        ControllerEventEmitter.addShowNotificationLister(showNotificationListener)
         return () => {
             ControllerEventEmitter.removeOpenConnectionListener(openConnection);
+            ControllerEventEmitter.removeShowMessageLister(showMessageListener);
+            ControllerEventEmitter.removeShowNotificationLister(showNotificationListener);
         }
     }, []);
 
     const openConnection = async (connectionId: string) => {
         try {
-            if (openedConnectionIds.includes(connectionId)) {
-                alert('链接已打开,无需重复打开');
+            if (MqttClientManagerUtil.getByConnectionId(connectionId)) {
+                ControllerEventEmitter.emitMessage('连接已打开,无需重复打开', 'warning');
                 return;
             }
             const connection = await Db.findOneConnection({id: connectionId});
             // TODO create new mqtt client
+            try {
+                const mc = await MqttClientManagerUtil.openConnection(connection);
+            } catch (e) {
+                ControllerEventEmitter.emitMessage(`连接${connection.alias}打开失败`, 'error');
+                return;
+            }
             setConnections(items => [...items, connection]);
-            // setConnectionPanes(items => [...items, <ConnectionItem connection={connection} connectionId={connectionId} />]);
-            setOpenedConnectionIds(ids => [connectionId, ...ids]);
+            setActiveTabKey(connection.id);
         } catch (e) {
             console.log(e);
             // TODO emit error message
@@ -64,28 +79,28 @@ function App() {
             _.remove(items, item => item.id === connectionId);
             return items;
         });
-        console.log('conntions length = ', connections.length);
-        console.log('active tab key = ', activeTabKey);
         await sleep(1.2)
         const filterConns = _.filter(connections, conn => conn.key !== connectionId && conn.key !== activeTabKey);
-        console.log('filter length = ', filterConns.length);
+        MqttClientManagerUtil.closeConnection(connectionId);
         setActiveTabKey(filterConns.length ? filterConns[0].id : 'tab-connection');
     }
 
     const editConnectionTab = (e:  React.MouseEvent | React.KeyboardEvent | string, action: 'remove' | 'add') => {
         const targetKey = e as string;
         console.log('target action = ', targetKey, action)
-        if (action !== 'remove') {
-            return;
+        if (action === 'remove') {
+            Modal.confirm({
+                title: 'Close Connection',
+                icon: <ExclamationCircleOutlined />,
+                content: 'Sure to close connection?',
+                okText: 'OK',
+                cancelText: 'CANCEL',
+                onOk: () => closeConnection(targetKey)
+            });
+        } else if (action === 'add') {
+            setActiveTabKey('tab-connection');
+            ControllerEventEmitter.emitAddConnection();
         }
-        Modal.confirm({
-            title: 'Close Connection',
-            icon: <ExclamationCircleOutlined />,
-            content: 'Sure to close connection?',
-            okText: 'OK',
-            cancelText: 'CANCEL',
-            onOk: () => closeConnection(targetKey)
-        });
     }
 
     return (
@@ -132,6 +147,7 @@ function App() {
                                     closable
                                     key={conn.id}
                                     tab={conn.alias || `${conn.host}:${conn.port}`}
+                                    style={{height: '100%'}}
                                 >
                                     <ConnectionPane connection={conn} />
                                 </Tabs.TabPane>
