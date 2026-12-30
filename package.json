@@ -3,7 +3,6 @@
   "version": "2.0.0",
   "description": "Modern MQTT client with enhanced GPB schema studio and multi-instance embedded Broker",
   "main": "./out/main/index.js",
-  "author": "tensoar",
   "scripts": {
     "format": "prettier --write .",
     "lint": "eslint --cache .",
@@ -19,6 +18,11 @@
     "build:mac": "electron-vite build && electron-builder --mac",
     "build:linux": "electron-vite build && electron-builder --linux"
   },
+  "homepage": "https://github.com/tensoar/kafka-shake",
+  "author": {
+    "name": "tensoar",
+    "email": "tensoar@outlook.com"
+  }
   "dependencies": {
     "@electron-toolkit/preload": "^3.0.2",
     "@electron-toolkit/utils": "^4.0.0",
