@@ -1,0 +1,327 @@
+:root {
+  --brand-primary: #0f766e;
+  --brand-soft: rgba(15, 118, 110, 0.1);
+  --brand-border: rgba(15, 118, 110, 0.28);
+  --brand-gradient: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+  --bg-app: #f4f6f8;
+  --bg-rail: #ffffff;
+  --bg-panel: #ffffff;
+  --bg-subtle: #f8fafc;
+  --bg-hover: #f1f5f9;
+  --border-color: #e5e7eb;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+  --scrollbar-thumb: rgba(15, 118, 110, 0.28);
+  --scrollbar-thumb-hover: rgba(15, 118, 110, 0.52);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+[data-theme='dark'] {
+  --brand-primary: #14b8a6;
+  --brand-soft: rgba(20, 184, 166, 0.16);
+  --brand-border: rgba(20, 184, 166, 0.36);
+  --brand-gradient: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+  --bg-app: #0b1120;
+  --bg-rail: #0f172a;
+  --bg-panel: #111827;
+  --bg-subtle: #1e293b;
+  --bg-hover: #1e293b;
+  --border-color: #1f2937;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #64748b;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --scrollbar-thumb: rgba(20, 184, 166, 0.34);
+  --scrollbar-thumb-hover: rgba(20, 184, 166, 0.6);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root,
+.ant-app {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-app);
+  color: var(--text-primary);
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+/* App Shell — full viewport locked */
+.ms-shell {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg-app);
+}
+
+.ms-rail {
+  width: 72px;
+  height: 100vh;
+  flex-shrink: 0;
+  background: var(--bg-rail);
+  border-right: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 0 16px;
+  gap: 8px;
+  z-index: 10;
+}
+
+.ms-rail-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 19px;
+  transition: all 0.16s ease;
+}
+
+.ms-rail-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.ms-rail-btn.active {
+  background: var(--brand-soft);
+  color: var(--brand-primary);
+  border-color: var(--brand-border);
+}
+
+.ms-rail-spacer {
+  flex: 1;
+}
+
+.ms-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Cards & Panels */
+.ms-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.ms-stat-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ms-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.ms-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.ms-status-dot.connected {
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+}
+
+.ms-status-dot.connecting {
+  background: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+}
+
+.ms-status-dot.error {
+  background: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22);
+}
+
+.ms-status-dot.disconnected {
+  background: #94a3b8;
+}
+
+/* Connection -> Subscription Tree */
+.ms-conn-header {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.14s ease;
+}
+
+.ms-conn-header:hover {
+  background: var(--bg-hover);
+  border-color: var(--brand-border);
+}
+
+.ms-conn-children {
+  margin-left: 18px;
+  margin-right: 10px;
+  padding-left: 8px;
+  border-left: 1px dashed var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+  margin-bottom: 8px;
+}
+
+.ms-sub-item {
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  transition: all 0.14s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ms-sub-item:hover {
+  background: var(--bg-hover);
+  border-color: var(--brand-border);
+}
+
+.ms-sub-item.active {
+  background: var(--brand-soft);
+  border-color: var(--brand-border);
+}
+
+.ms-msg-row {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-color);
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.ms-msg-row:hover {
+  background: var(--bg-hover);
+}
+
+.ms-msg-row.active {
+  background: var(--brand-soft);
+}
+
+/* Resizable split handles */
+.ms-split-handle-v {
+  height: 5px;
+  flex-shrink: 0;
+  background: transparent;
+  border-top: 1px solid var(--border-color);
+  cursor: row-resize;
+  position: relative;
+  transition: background 0.14s ease;
+  z-index: 5;
+}
+
+.ms-split-handle-v:hover,
+.ms-split-handle-v.dragging {
+  background: var(--brand-soft);
+  border-top-color: var(--brand-primary);
+}
+
+.ms-split-handle-h {
+  width: 5px;
+  flex-shrink: 0;
+  background: transparent;
+  border-left: 1px solid var(--border-color);
+  cursor: col-resize;
+  position: relative;
+  transition: background 0.14s ease;
+  z-index: 5;
+}
+
+.ms-split-handle-h:hover,
+.ms-split-handle-h.dragging {
+  background: var(--brand-soft);
+  border-left-color: var(--brand-primary);
+}
+
+/* AntD Tabs full-height helper for MessageInspector */
+.ms-full-tabs {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.ms-full-tabs .ant-tabs-nav {
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+.ms-full-tabs .ant-tabs-content-holder,
+.ms-full-tabs .ant-tabs-content,
+.ms-full-tabs .ant-tabs-tabpane-active {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.ms-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ms-mono {
+  font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}

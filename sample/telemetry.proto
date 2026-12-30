@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package demo.iot;
+
+enum DeviceStatus {
+  UNKNOWN = 0;
+  ONLINE = 1;
+  OFFLINE = 2;
+  WARNING = 3;
+}
+
+message MetricPoint {
+  string name = 1;
+  double value = 2;
+  string unit = 3;
+}
+
+message TelemetryPacket {
+  string device_id = 1;
+  int64 ts = 2;
+  DeviceStatus status = 3;
+  repeated MetricPoint metrics = 4;
+  map<string, string> tags = 5;
+  bytes raw_sig = 6;
+}

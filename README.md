@@ -1,7 +1,62 @@
-<h1 align="center">MQTT SUB</h1>
+# MQTT-shake
 
-<div align="center">一个简单的`mqtt`订阅客户端, 基于`electron`、`layui`, 支持解析`Google Protocol Buffers`协议消息(需要`proto`文件).</div>
+轻量级`MQTT`桌面客户端, 可在[release](https://github.com/tensoar/mqtt-shake/releases)中下载编译好的客户端.
 
-## 关于解析`Google Protocol Buffers`协议消息
+## Project Setup
 
-解析`GPB`内容时,需先在`GPB`管理页面中添加好`GPB`文件，然后添加订阅时负载类型选择`Google Protocal Buffers`，通过下拉框选择对应的`gpb`文件，然后在`gpb消息类型中`填写`gpb`文件中主题对应的消息体(`message`)的名称。
+### 安装依赖
+
+```bash
+$ yarn
+```
+
+### 开发运行
+
+```bash
+$ yarn dev
+```
+
+### 编译客户端
+
+```bash
+# For windows
+$ yarn build:win
+
+# For macOS
+$ yarn build:mac
+
+# For Linux
+$ yarn build:linux
+```
+
+## 主要功能说明
+
+* 订阅发布
+  * 订阅及发布消息。
+* `GPB`支持
+  * 支持`GPB`序列化与反序列化、`GPB`调试`发布`GPB`消息
+* 内置`Broker`
+  * 可创建`Broker`来进行本地测试
+
+## 其他说明
+
+在麒麟`V10`信创环境下，受`GPU`驱动影响，直接运行可能会报错，可下载`Unpacked`版本，禁用`GPU`加速并使用`X11`环境启动：
+
+```bash
+# 解压相应版本
+mkdir mqtt-shake && tar zxvf mqtt-shake-linux-arm64-unpacked.tar.gz -C mqtt-shake --strip-components=1
+# 进入解压后目录
+cd mqtt-shake
+# 禁用GPU加速并使用X11环境启动
+./mqtt-shake --no-sandbox --disable-gpu --disable-gpu-sandbox --disable-gpu-compositing --ozone-platform=x11
+```
+
+## 截图
+
+![main](./img/1.png)
+
+![sub_pub](./img/2.png)
+
+![broker](./img/3.png)
+
+![gpb](./img/4.png)

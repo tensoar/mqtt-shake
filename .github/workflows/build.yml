@@ -1,0 +1,342 @@
+name: Build (AMD64 & ARM64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Target platform
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - linux
+          - macos
+          - windows
+      arch:
+        description: Target architecture
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - x64
+          - arm64
+  workflow_call:
+    inputs:
+      platform:
+        required: false
+        default: all
+        type: string
+      arch:
+        required: false
+        default: all
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '22'
+  CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+jobs:
+  prepare:
+    name: Prepare build matrix
+    runs-on: ubuntu-latest
+    outputs:
+      linux_matrix: ${{ steps.matrix.outputs.linux }}
+      macos_matrix: ${{ steps.matrix.outputs.macos }}
+      windows_matrix: ${{ steps.matrix.outputs.windows }}
+    steps:
+      - name: Generate matrix
+        id: matrix
+        run: |
+          node -e '
+            const arch = process.env.INPUT_ARCH || "all";
+            const filter = (list) => JSON.stringify(list.filter((i) => arch === "all" || i.arch === arch));
+            const fs = require("fs");
+            const out = process.env.GITHUB_OUTPUT;
+            fs.appendFileSync(out, "linux=" + filter([
+              { arch: "x64", runner: "ubuntu-latest", unpacked_dir: "linux-unpacked" },
+              { arch: "arm64", runner: "ubuntu-24.04-arm", unpacked_dir: "linux-arm64-unpacked" }
+            ]) + "\n");
+            fs.appendFileSync(out, "macos=" + filter([
+              { arch: "x64", runner: "macos-15-intel", unpacked_dir: "mac" },
+              { arch: "arm64", runner: "macos-latest", unpacked_dir: "mac-arm64" }
+            ]) + "\n");
+            fs.appendFileSync(out, "windows=" + filter([
+              { arch: "x64", unpacked_dir: "win-unpacked" },
+              { arch: "arm64", unpacked_dir: "win-arm64-unpacked" }
+            ]) + "\n");
+          '
+        env:
+          INPUT_ARCH: ${{ inputs.arch }}
+
+  build-linux:
+    name: Linux (${{ matrix.arch }})
+    needs: prepare
+    if: inputs.platform == 'all' || inputs.platform == 'linux'
+    runs-on: ${{ matrix.runner }}
+    # Build inside Ubuntu 20.04 (glibc 2.31) with GCC 11+ (required for Electron 39 V8 C++20 <source_location>)
+    # and statically link libstdc++/libgcc to stay compatible with Kylin V10 (glibc 2.31 / older libstdc++)
+    container:
+      image: ubuntu:20.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.prepare.outputs.linux_matrix) }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install system build dependencies & GCC 11
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y ca-certificates curl software-properties-common build-essential python3 libfuse2 tar
+          add-apt-repository -y ppa:ubuntu-toolchain-r/test
+          apt-get update
+          apt-get install -y gcc-11 g++-11
+          update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-11 100
+          update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-11 100
+          gcc --version
+
+      - name: Setup Node.js & Yarn
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Enable Yarn
+        run: corepack enable || npm install -g yarn
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile || yarn install
+
+      - name: Rebuild better-sqlite3 for Electron (${{ matrix.arch }})
+        run: |
+          CC=gcc-11 CXX=g++-11 LDFLAGS="-static-libstdc++ -static-libgcc" npm_config_build_from_source=true npx @electron/rebuild -f -w better-sqlite3 --arch=${{ matrix.arch }} --build-from-source
+          echo "Max GLIBC / GLIBCXX required by better_sqlite3.node:"
+          objdump -T node_modules/better-sqlite3/build/Release/better_sqlite3.node | grep -oE 'GLIBC_[0-9.]+' | sort -Vu | tail -n 5
+          objdump -T node_modules/better-sqlite3/build/Release/better_sqlite3.node | grep -oE 'GLIBCXX_[0-9.]+' | sort -Vu | tail -n 5 || true
+
+      - name: Build app
+        run: npx electron-vite build
+
+      - name: Use default GitHub mirrors in CI
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("fs");
+            // 1. Remove electronDownload block from electron-builder.yml line-by-line
+            const ebPath = "electron-builder.yml";
+            if (fs.existsSync(ebPath)) {
+              const lines = fs.readFileSync(ebPath, "utf8").split(/\r?\n/);
+              const out = [];
+              let skip = false;
+              for (const line of lines) {
+                if (/^electronDownload\s*:/.test(line)) { skip = true; continue; }
+                if (skip && (/^\s+/.test(line) || line.trim() === "")) { continue; }
+                skip = false;
+                out.push(line);
+              }
+              fs.writeFileSync(ebPath, out.join("\n") + "\n", "utf8");
+              console.log("Updated electron-builder.yml (removed electronDownload)");
+            }
+            // 2. Remove mirror overrides from .npmrc / .yarnrc if present
+            for (const rc of [".npmrc", ".yarnrc"]) {
+              if (fs.existsSync(rc)) {
+                const lines = fs.readFileSync(rc, "utf8").split(/\r?\n/);
+                const kept = lines.filter((l) => !/electron.*mirror|npmmirror/i.test(l));
+                fs.writeFileSync(rc, kept.join("\n") + "\n", "utf8");
+                console.log("Cleaned mirror entries from " + rc);
+              }
+            }
+          '
+
+      - name: Package Linux installers & unpacked (${{ matrix.arch }})
+        run: |
+          npx electron-builder --linux AppImage deb --${{ matrix.arch }} -c.npmRebuild=false -c.appImage.artifactName='${name}-${version}-linux-${arch}.${ext}' -c.deb.artifactName='${name}-${version}-linux-${arch}.${ext}' --publish never
+          npx electron-builder --linux dir --${{ matrix.arch }} -c.npmRebuild=false --publish never
+          tar -czf "dist/mqtt-shake-linux-${{ matrix.arch }}-unpacked.tar.gz" -C dist "${{ matrix.unpacked_dir }}"
+
+      - name: Upload Linux AppImage (${{ matrix.arch }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: mqtt-shake-linux-${{ matrix.arch }}-AppImage
+          path: dist/*.AppImage
+          if-no-files-found: error
+
+      - name: Upload Linux deb (${{ matrix.arch }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: mqtt-shake-linux-${{ matrix.arch }}-deb
+          path: dist/*.deb
+          if-no-files-found: error
+
+      - name: Upload Linux unpacked (${{ matrix.arch }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: mqtt-shake-linux-${{ matrix.arch }}-unpacked
+          path: dist/mqtt-shake-linux-${{ matrix.arch }}-unpacked.tar.gz
+          if-no-files-found: error
+
+  build-macos:
+    name: macOS (${{ matrix.arch }})
+    needs: prepare
+    if: inputs.platform == 'all' || inputs.platform == 'macos'
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.prepare.outputs.macos_matrix) }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile || yarn install
+
+      - name: Rebuild better-sqlite3 for Electron (${{ matrix.arch }})
+        run: npx @electron/rebuild -f -w better-sqlite3 --arch=${{ matrix.arch }}
+
+      - name: Build app
+        run: npx electron-vite build
+
+      - name: Use default GitHub mirrors in CI
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("fs");
+            // 1. Remove electronDownload block from electron-builder.yml line-by-line
+            const ebPath = "electron-builder.yml";
+            if (fs.existsSync(ebPath)) {
+              const lines = fs.readFileSync(ebPath, "utf8").split(/\r?\n/);
+              const out = [];
+              let skip = false;
+              for (const line of lines) {
+                if (/^electronDownload\s*:/.test(line)) { skip = true; continue; }
+                if (skip && (/^\s+/.test(line) || line.trim() === "")) { continue; }
+                skip = false;
+                out.push(line);
+              }
+              fs.writeFileSync(ebPath, out.join("\n") + "\n", "utf8");
+              console.log("Updated electron-builder.yml (removed electronDownload)");
+            }
+            // 2. Remove mirror overrides from .npmrc / .yarnrc if present
+            for (const rc of [".npmrc", ".yarnrc"]) {
+              if (fs.existsSync(rc)) {
+                const lines = fs.readFileSync(rc, "utf8").split(/\r?\n/);
+                const kept = lines.filter((l) => !/electron.*mirror|npmmirror/i.test(l));
+                fs.writeFileSync(rc, kept.join("\n") + "\n", "utf8");
+                console.log("Cleaned mirror entries from " + rc);
+              }
+            }
+          '
+
+      - name: Package macOS installer & unpacked (${{ matrix.arch }})
+        run: |
+          npx electron-builder --mac dmg --${{ matrix.arch }} -c.npmRebuild=false -c.dmg.artifactName='${name}-${version}-mac-${arch}.${ext}' --publish never
+          npx electron-builder --mac dir --${{ matrix.arch }} -c.npmRebuild=false --publish never
+          ditto -c -k --keepParent "dist/${{ matrix.unpacked_dir }}" "dist/mqtt-shake-macos-${{ matrix.arch }}-unpacked.zip"
+
+      - name: Upload macOS dmg (${{ matrix.arch }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: mqtt-shake-macos-${{ matrix.arch }}-dmg
+          path: dist/*.dmg
+          if-no-files-found: error
+
+      - name: Upload macOS unpacked (${{ matrix.arch }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: mqtt-shake-macos-${{ matrix.arch }}-unpacked
+          path: dist/mqtt-shake-macos-${{ matrix.arch }}-unpacked.zip
+          if-no-files-found: error
+
+  build-windows:
+    name: Windows (${{ matrix.arch }})
+    needs: prepare
+    if: inputs.platform == 'all' || inputs.platform == 'windows'
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.prepare.outputs.windows_matrix) }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile || yarn install
+
+      - name: Build app
+        run: npx electron-vite build
+
+      - name: Use default GitHub mirrors in CI
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("fs");
+            // 1. Remove electronDownload block from electron-builder.yml line-by-line
+            const ebPath = "electron-builder.yml";
+            if (fs.existsSync(ebPath)) {
+              const lines = fs.readFileSync(ebPath, "utf8").split(/\r?\n/);
+              const out = [];
+              let skip = false;
+              for (const line of lines) {
+                if (/^electronDownload\s*:/.test(line)) { skip = true; continue; }
+                if (skip && (/^\s+/.test(line) || line.trim() === "")) { continue; }
+                skip = false;
+                out.push(line);
+              }
+              fs.writeFileSync(ebPath, out.join("\n") + "\n", "utf8");
+              console.log("Updated electron-builder.yml (removed electronDownload)");
+            }
+            // 2. Remove mirror overrides from .npmrc / .yarnrc if present
+            for (const rc of [".npmrc", ".yarnrc"]) {
+              if (fs.existsSync(rc)) {
+                const lines = fs.readFileSync(rc, "utf8").split(/\r?\n/);
+                const kept = lines.filter((l) => !/electron.*mirror|npmmirror/i.test(l));
+                fs.writeFileSync(rc, kept.join("\n") + "\n", "utf8");
+                console.log("Cleaned mirror entries from " + rc);
+              }
+            }
+          '
+
+      - name: Package Windows installer & unpacked (${{ matrix.arch }})
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          npx electron-builder --win --${{ matrix.arch }} '-c.npmRebuild=true' '-c.win.signAndEditExecutable=false' '-c.nsis.artifactName=${name}-${version}-win-${arch}-setup.${ext}' --publish never
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npx electron-builder --win dir --${{ matrix.arch }} '-c.npmRebuild=true' '-c.win.signAndEditExecutable=false' --publish never
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Compress-Archive -Path "dist/${{ matrix.unpacked_dir }}/*" -DestinationPath "dist/mqtt-shake-windows-${{ matrix.arch }}-unpacked.zip" -Force
+
+      - name: Upload Windows installer (${{ matrix.arch }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: mqtt-shake-windows-${{ matrix.arch }}-setup
+          path: dist/*.exe
+          if-no-files-found: error
+
+      - name: Upload Windows unpacked (${{ matrix.arch }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: mqtt-shake-windows-${{ matrix.arch }}-unpacked
+          path: dist/mqtt-shake-windows-${{ matrix.arch }}-unpacked.zip
+          if-no-files-found: error

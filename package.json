@@ -1,87 +1,65 @@
 {
-    "name": "mqttsuber",
-    "version": "1.0.0",
-    "description": "",
-    "main": "./build/index.js",
-    "scripts": {
-        "start": "gulp build && electron .",
-        "build": "gulp build",
-        "package": "electron-builder",
-        "test": "echo \"Error: no test specified\" && exit 1"
-    },
-    "author": "tensoar",
-    "license": "ISC",
-    "devDependencies": {
-        "@babel/core": "^7.11.1",
-        "@babel/preset-env": "^7.11.0",
-        "@babel/preset-react": "^7.10.4",
-        "@babel/register": "^7.10.5",
-        "babel-plugin-import": "^1.13.0",
-        "electron": "^9.2.0",
-        "electron-builder": "^22.8.0",
-        "gulp": "^4.0.2",
-        "gulp-babel": "^8.0.0",
-        "gulp-clean-css": "^4.3.0",
-        "gulp-concat": "^2.6.1",
-        "shelljs": "^0.8.4"
-    },
-    "dependencies": {
-        "antd": "^4.5.2",
-        "lodash": "^4.17.19",
-        "mqtt": "^4.2.0",
-        "nedb": "^1.8.0",
-        "protobufjs": "^6.10.1",
-        "react": "^16.13.1",
-        "react-dom": "^16.13.1",
-        "react-json-view": "^1.19.1"
-    },
-    "build": {
-        "productName": "MqttSuber",
-        "appId": "mqttsuber.wteng.top",
-        "copyright": "Copyright © 2020 wt",
-        "directories": {
-            "output": "pack"
-        },
-        "files": [
-            "build/**/*"
-        ],
-        "asar": true,
-        "artifactName": "${productName}-${version}.${ext}",
-        "compression": "maximum",
-        "dmg": {
-            "contents": [
-                {
-                    "x": 410,
-                    "y": 150,
-                    "type": "link",
-                    "path": "/Applications"
-                },
-                {
-                    "x": 130,
-                    "y": 150,
-                    "type": "file"
-                }
-            ]
-        },
-        "win": {
-            "target": [
-                {
-                    "target": "nsis",
-                    "arch": [
-                        "x64"
-                    ]
-                }
-            ],
-            "legalTrademarks": "Eyas Personal"
-        },
-        "nsis": {
-            "allowToChangeInstallationDirectory": true,
-            "oneClick": false,
-            "menuCategory": true,
-            "allowElevation": false
-        },
-        "electronDownload": {
-            "mirror": "https://npm.taobao.org/mirrors/electron/"
-        }
-    }
+  "name": "mqtt-shake",
+  "version": "2.0.0",
+  "description": "Modern MQTT client with enhanced GPB schema studio and multi-instance embedded Broker",
+  "main": "./out/main/index.js",
+  "author": "tensoar",
+  "scripts": {
+    "format": "prettier --write .",
+    "lint": "eslint --cache .",
+    "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
+    "typecheck:web": "tsc --noEmit -p tsconfig.web.json --composite false",
+    "typecheck": "npm run typecheck:node && npm run typecheck:web",
+    "start": "electron-vite preview",
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "postinstall": "electron-builder install-app-deps",
+    "build:unpack": "npm run build && electron-builder --dir",
+    "build:win": "npm run build && electron-builder --win",
+    "build:mac": "electron-vite build && electron-builder --mac",
+    "build:linux": "electron-vite build && electron-builder --linux"
+  },
+  "dependencies": {
+    "@electron-toolkit/preload": "^3.0.2",
+    "@electron-toolkit/utils": "^4.0.0",
+    "aedes": "^0.51.3",
+    "better-sqlite3": "^12.6.2",
+    "lodash": "^4.17.23",
+    "mqtt": "^5.10.3",
+    "protobufjs": "^7.4.0",
+    "reflect-metadata": "^0.2.2",
+    "typeorm": "^0.3.28"
+  },
+  "devDependencies": {
+    "@electron-toolkit/eslint-config-prettier": "^3.0.0",
+    "@electron-toolkit/eslint-config-ts": "^3.1.0",
+    "@electron-toolkit/tsconfig": "^2.0.0",
+    "@reduxjs/toolkit": "^2.11.2",
+    "@types/lodash": "^4.17.23",
+    "@types/luxon": "^3.7.1",
+    "@types/node": "^22.19.1",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "@types/react-resizable": "^3.0.8",
+    "@vitejs/plugin-react": "^5.1.1",
+    "ace-builds": "^1.43.6",
+    "antd": "^6.2.3",
+    "electron": "^39.2.6",
+    "electron-builder": "^26.0.12",
+    "electron-vite": "^5.0.0",
+    "eslint": "^9.39.1",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.4.24",
+    "luxon": "^3.7.2",
+    "prettier": "^3.7.4",
+    "react": "^19.2.1",
+    "react-ace": "^14.0.1",
+    "react-dom": "^19.2.1",
+    "react-redux": "^9.2.0",
+    "react-resizable": "^3.1.3",
+    "react-router": "^7.13.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.6"
+  }
 }
