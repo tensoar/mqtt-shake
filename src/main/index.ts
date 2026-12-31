@@ -163,7 +163,7 @@ app.whenReady().then(async () => {
           return { success: true, data: content }
         }
         case 'get-default-save-dir': {
-          const dir = path.join(app.getPath('documents'), 'kafka-shake-message')
+          const dir = path.join(app.getPath('documents'), 'mqtt-shake-message')
           return { success: true, data: dir }
         }
         case 'pick-save-dir': {
@@ -182,7 +182,7 @@ app.whenReady().then(async () => {
           const dir =
             payload.saveDir && payload.saveDir.trim()
               ? payload.saveDir.trim()
-              : path.join(app.getPath('documents'), 'kafka-shake-message')
+              : path.join(app.getPath('documents'), 'mqtt-shake-message')
           if (!fs.existsSync(dir)) {
             fs.mkdirSync(dir, { recursive: true })
           }

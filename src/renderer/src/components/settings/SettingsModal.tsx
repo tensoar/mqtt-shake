@@ -134,7 +134,7 @@ export const SettingsModal: React.FC = () => {
               value={saveDir}
               onChange={(e) => handleSaveDirInput(e.target.value)}
               className="ms-mono"
-              placeholder="~/Documents/kafka-shake-message"
+              placeholder="~/Documents/mqtt-shake-message"
             />
             <Button icon={<FolderOpenOutlined />} onClick={() => void handlePickSaveDir()}>
               {locale === 'zh' ? '选择目录' : 'Browse'}
